@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hora Certa — reserva de salas e equipamentos do ICET/UFAM.">
+  <meta name="theme-color" content="#0E1311">
+  <title>Recursos — Hora Certa</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="app" data-menu="recursos">
+    <main id="conteudo" class="main" tabindex="-1">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Recursos</h1>
+          <p class="page-sub">Encontre salas e equipamentos livres no horário que você precisa.</p>
+        </div>
+      </header>
+
+      <form id="filtros" class="card filters" aria-label="Filtros de busca" novalidate>
+        <div class="field grow">
+          <label class="label" for="busca">Buscar</label>
+          <input class="input" id="busca" name="busca" type="search" placeholder="Nome, patrimônio ou local" maxlength="60">
+        </div>
+        <div class="field">
+          <label class="label" for="data">Data</label>
+          <input class="input" id="data" name="data" type="date">
+        </div>
+        <div class="field sm">
+          <label class="label" for="inicio">Das</label>
+          <select class="input" id="inicio" name="inicio"></select>
+        </div>
+        <div class="field sm">
+          <label class="label" for="fim">Até</label>
+          <select class="input" id="fim" name="fim"></select>
+        </div>
+        <div class="filters-row">
+          <div class="seg" role="group" aria-label="Categoria" id="seg-cat">
+            <button type="button" data-cat="" aria-pressed="true">Todos</button>
+            <button type="button" data-cat="sala" aria-pressed="false">Salas</button>
+            <button type="button" data-cat="equipamento" aria-pressed="false">Equipamentos</button>
+          </div>
+          <label class="check"><input type="checkbox" id="so-livres" name="livres"> Mostrar só os livres nesse horário</label>
+        </div>
+      </form>
+
+      <div class="results-bar">
+        <p id="contagem" role="status" aria-live="polite"></p>
+        <div class="inline-field">
+          <label for="ordem" class="small muted">Ordenar por</label>
+          <select id="ordem" class="input"><option value="disponiveis">Disponíveis primeiro</option><option value="nome">Nome (A–Z)</option></select>
+        </div>
+      </div>
+      <div id="lista"><div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Carregando…</div></div>
+      <nav class="pagination" id="paginacao" aria-label="Paginação"></nav>
+    </main>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/mock-db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/recursos.js"></script>
+</body>
+</html>

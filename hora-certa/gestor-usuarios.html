@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hora Certa — reserva de salas e equipamentos do ICET/UFAM.">
+  <meta name="theme-color" content="#0E1311">
+  <title>Usuários e acessos — Hora Certa</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="app" data-menu="usuarios">
+    <main id="conteudo" class="main" tabindex="-1">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Usuários e acessos</h1>
+          <p class="page-sub">Defina quem é usuário comum, técnico ou gestor e responda aos pedidos de acesso.</p>
+        </div>
+      </header>
+      <section class="card card-pad stack" id="sec-pedidos" aria-labelledby="t-pedidos" hidden>
+        <div><h2 id="t-pedidos" class="section-title">Pedidos de acesso</h2><p class="hint">Técnicos pedem acesso às telas de atendimento; docentes e técnicos podem pedir acesso de gestor.</p></div>
+        <div id="pedidos"></div>
+      </section>
+      <form id="filtros" class="card filters" aria-label="Filtros" novalidate>
+        <div class="field grow"><label class="label" for="busca">Nome, e-mail ou matrícula</label><input class="input" id="busca" name="busca" type="search" maxlength="60"></div>
+        <div class="field"><label class="label" for="perfil">Perfil</label><select class="input" id="perfil" name="perfil"><option value="">Todos</option><option value="comum">Usuário comum</option><option value="tecnico">Técnico</option><option value="gestor">Gestor</option></select></div>
+        <div class="field"><label class="label" for="vinculo">Vínculo</label><select class="input" id="vinculo" name="vinculo"><option value="">Todos</option><option value="discente">Discente</option><option value="docente">Docente</option><option value="tecnico">Técnico administrativo</option></select></div>
+      </form>
+      <div id="lista"><div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Carregando…</div></div>
+      <div class="list-footer"><span id="faixa" class="small muted"></span><nav class="pagination" id="paginacao" aria-label="Paginação"></nav></div>
+    </main>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/mock-db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/gestor-usuarios.js"></script>
+</body>
+</html>

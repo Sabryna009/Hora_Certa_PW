@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hora Certa — reserva de salas e equipamentos do ICET/UFAM.">
+  <meta name="theme-color" content="#0E1311">
+  <title>Nova reserva — Hora Certa</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="app" data-menu="recursos">
+    <main id="conteudo" class="main" tabindex="-1">
+      <nav class="breadcrumb" aria-label="Você está em">
+        <a href="recursos.html">Recursos</a><span aria-hidden="true">›</span><span aria-current="page">Nova reserva</span>
+      </nav>
+      <header>
+        <h1 class="page-title">Nova reserva</h1>
+        <p class="page-sub">Escolha o recurso, o dia e o horário. O sistema confere conflitos antes de confirmar.</p>
+      </header>
+      <div id="form-alerta"></div>
+
+      <div class="split">
+        <form id="form-reserva" class="card card-pad col-main form" novalidate aria-label="Dados da reserva">
+          <div class="field">
+            <label class="label" for="recurso">Recurso <span class="req" aria-hidden="true">*</span></label>
+            <select class="input" id="recurso" name="recurso" aria-describedby="h-recurso"><option value="">Carregando…</option></select>
+            <p class="hint" id="h-recurso">Recursos em manutenção não aparecem nesta lista.</p>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label class="label" for="data">Data <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="data" name="data" type="date">
+            </div>
+            <div class="field sm">
+              <label class="label" for="inicio">Início</label>
+              <select class="input" id="inicio" name="inicio"></select>
+            </div>
+            <div class="field sm">
+              <label class="label" for="fim">Término</label>
+              <select class="input" id="fim" name="fim"></select>
+            </div>
+          </div>
+
+          <div class="timeline-box">
+            <div class="label-row"><span class="label" id="t-ocupacao">Ocupação do dia</span><span class="small muted" id="faixa-horario"></span></div>
+            <div class="timeline" id="timeline" role="img" aria-label="Carregando ocupação"></div>
+            <div class="tl-scale" id="escala" aria-hidden="true"></div>
+          </div>
+
+          <fieldset class="field" id="sugestoes-box" hidden>
+            <legend>Horários livres neste dia — toque para usar</legend>
+            <div class="chips" id="sugestoes"></div>
+          </fieldset>
+
+          <div class="field">
+            <label class="label" for="finalidade">Finalidade <span class="req" aria-hidden="true">*</span></label>
+            <textarea class="input" id="finalidade" name="finalidade" rows="3" maxlength="200" aria-describedby="h-fin cont-fin" placeholder="Ex.: Apresentação do seminário de Engenharia de Software"></textarea>
+            <div class="label-row"><p class="hint" id="h-fin">Conte para que vai usar o recurso.</p><p class="hint nowrap" id="cont-fin"></p></div>
+          </div>
+
+          <div class="form-actions">
+            <a class="btn btn-secondary btn-lg" href="recursos.html" id="btn-voltar">Cancelar</a>
+            <button type="submit" class="btn btn-primary btn-lg" id="btn-confirmar">Confirmar reserva</button>
+          </div>
+        </form>
+
+        <aside class="card side-card col-side" id="resumo-card" aria-labelledby="t-resumo">
+          <h2 id="t-resumo" class="section-title">Resumo</h2>
+          <dl class="summary" id="resumo"></dl>
+          <div id="status" aria-live="polite"></div>
+          <p class="hint">Você pode cancelar antes do horário de início em <a href="minhas-reservas.html">Minhas reservas</a>.</p>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/mock-db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/nova-reserva.js"></script>
+</body>
+</html>

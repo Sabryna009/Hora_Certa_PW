@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hora Certa — reserva de salas e equipamentos do ICET/UFAM.">
+  <meta name="theme-color" content="#0E1311">
+  <title>Criar nova senha — Hora Certa</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="auth-simple">
+  <header class="auth-header">
+    <a href="index.html" aria-label="Hora Certa — ir para o login" data-logo="escuro" data-tam="34" data-sub="nao"></a>
+    <p>Lembrou a senha? <a href="index.html">Entrar</a></p>
+  </header>
+  <main class="auth-main" id="conteudo">
+    <div class="auth-card wide">
+      <div>
+        <h1 class="auth-title">Criar nova senha</h1>
+        <p class="muted" id="subtitulo">Conferindo o link…</p>
+      </div>
+      <div id="form-alerta"></div>
+      <form id="form-redefinir" class="form" novalidate hidden>
+        <div class="row">
+          <div class="field">
+          <label class="label" for="senha">Nova senha</label>
+          <div class="password-wrap">
+            <input class="input" id="senha" name="senha" type="password" autocomplete="new-password" maxlength="64" aria-describedby="regras">
+            <button type="button" class="password-toggle" data-toggle-senha="senha" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+          <div class="field">
+          <label class="label" for="confirmar">Confirmar nova senha</label>
+          <div class="password-wrap">
+            <input class="input" id="confirmar" name="confirmar" type="password" autocomplete="new-password" maxlength="64">
+            <button type="button" class="password-toggle" data-toggle-senha="confirmar" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        </div>
+        <ul class="rules" id="regras" aria-label="Requisitos da senha">
+          <li data-regra="tamanho">Mínimo de 8 caracteres<span class="sr-only"> (pendente)</span></li>
+          <li data-regra="maiuscula">Uma letra maiúscula<span class="sr-only"> (pendente)</span></li>
+          <li data-regra="numero">Um número<span class="sr-only"> (pendente)</span></li>
+          <li data-regra="iguais">As duas senhas iguais<span class="sr-only"> (pendente)</span></li>
+        </ul>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Salvar nova senha</button>
+      </form>
+    </div>
+  </main>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/mock-db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/redefinir-senha.js"></script>
+</body>
+</html>

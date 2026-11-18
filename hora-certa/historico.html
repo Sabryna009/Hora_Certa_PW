@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hora Certa — reserva de salas e equipamentos do ICET/UFAM.">
+  <meta name="theme-color" content="#0E1311">
+  <title>Histórico — Hora Certa</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="app" data-menu="historico">
+    <main id="conteudo" class="main" tabindex="-1">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Histórico de reservas</h1>
+          <p class="page-sub">Reservas já encerradas e canceladas.</p>
+        </div>
+      </header>
+      <nav class="tabs" aria-label="Tipo de reserva">
+        <a class="tab" href="minhas-reservas.html">Ativas</a>
+        <a class="tab" href="historico.html" aria-current="page">Histórico</a>
+      </nav>
+      <form id="filtros" class="card filters" aria-label="Filtrar histórico" novalidate>
+        <div class="field"><label class="label" for="de">De</label><input class="input" id="de" name="de" type="date"></div>
+        <div class="field"><label class="label" for="ate">Até</label><input class="input" id="ate" name="ate" type="date"></div>
+        <div class="field"><label class="label" for="categoria">Categoria</label><select class="input" id="categoria" name="categoria"><option value="">Todas</option><option value="sala">Salas</option><option value="equipamento">Equipamentos</option></select></div>
+        <div class="field"><label class="label" for="situacao">Situação</label><select class="input" id="situacao" name="situacao"><option value="">Todas</option><option value="concluida">Concluída</option><option value="cancelada">Cancelada</option><option value="recusada">Recusada</option><option value="expirada">Não analisada a tempo</option></select></div>
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <button type="button" class="btn btn-ghost" id="limpar">Limpar</button>
+      </form>
+      <p id="contagem" role="status" aria-live="polite"></p>
+      <div id="lista"><div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Carregando…</div></div>
+      <div class="list-footer"><span id="faixa" class="small muted"></span><nav class="pagination" id="paginacao" aria-label="Paginação"></nav></div>
+    </main>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/mock-db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/historico.js"></script>
+</body>
+</html>

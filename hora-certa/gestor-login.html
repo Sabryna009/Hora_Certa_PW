@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hora Certa — reserva de salas e equipamentos do ICET/UFAM.">
+  <meta name="theme-color" content="#0E1311">
+  <title>Área do gestor — Hora Certa</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main class="auth" id="conteudo">
+    <section class="auth-hero" aria-label="Apresentação">
+      <div class="hero-center">
+        <a href="index.html" aria-label="Hora Certa" data-logo="escuro" data-tam="52"></a>
+        <div class="hero-text">
+          <p class="hero-eyebrow">ÁREA DO GESTOR</p>
+          <h1>Aprove reservas e cuide dos recursos do instituto.</h1>
+          <p>Analise os pedidos de reserva, acompanhe a manutenção e defina quem faz parte da equipe, tudo em um só painel.</p>
+          <ul class="hero-list hide-mobile">
+            <li>Aprovar ou recusar reservas com motivo</li>
+            <li>Cadastrar salas, equipamentos e chaves</li>
+            <li>Liberar acessos de técnicos e gestores</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-panel" aria-labelledby="titulo-login">
+      <div class="auth-card">
+        <div class="auth-head">
+          <span class="auth-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <h2 id="titulo-login" class="auth-title">Entrar como gestor</h2>
+          <p class="muted">Acesso restrito a gestores do ICET.</p>
+        </div>
+        <div id="form-alerta"></div>
+        <form id="form-login" class="form" novalidate>
+          <div class="field">
+            <label class="label" for="email">E-mail institucional</label>
+            <input class="input input-lg" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nome@ufam.edu.br" maxlength="120">
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="senha">Senha</label>
+              <a href="recuperar-senha.html" class="small strong">Esqueci minha senha</a>
+            </div>
+            <div class="password-wrap">
+              <input class="input input-lg" id="senha" name="senha" type="password" autocomplete="current-password" maxlength="64">
+              <button type="button" class="password-toggle" data-toggle-senha="senha" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="lembrar" name="lembrar"> Manter conectado neste dispositivo</label>
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Entrar na área do gestor</button>
+        </form>
+        <hr class="divider">
+        <p class="center muted">Não é gestor? <a href="index.html" class="strong">Entrar como usuário</a></p>
+        <div id="demo" class="demo-box" hidden></div>
+      </div>
+    </section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/mock-db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/gestor-login.js"></script>
+</body>
+</html>

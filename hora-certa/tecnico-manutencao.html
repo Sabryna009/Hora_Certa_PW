@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hora Certa — reserva de salas e equipamentos do ICET/UFAM.">
+  <meta name="theme-color" content="#0E1311">
+  <title>Manutenção — Hora Certa</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="app" data-menu="manutencao">
+    <main id="conteudo" class="main" tabindex="-1">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Manutenção</h1>
+          <p class="page-sub">Chamados de conserto de salas e equipamentos. Recurso em manutenção não pode ser reservado.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="novo-chamado"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Abrir chamado</button>
+      </header>
+      <div class="tabs-bar">
+        <nav class="tabs" aria-label="Situação dos chamados" id="abas">
+          <a class="tab" href="?status=abertos" data-status="abertos" aria-current="page">Em aberto <span class="count-pill" id="qtd-abertos">0</span></a>
+          <a class="tab" href="?status=concluido" data-status="concluido">Concluídos</a>
+        </nav>
+      </div>
+      <form id="filtros" class="card filters" aria-label="Filtros" novalidate>
+        <div class="field grow"><label class="label" for="busca">Recurso, código ou problema</label><input class="input" id="busca" name="busca" type="search" maxlength="60"></div>
+        <div class="field"><label class="label" for="prioridade">Prioridade</label><select class="input" id="prioridade" name="prioridade"><option value="">Todas</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></div>
+      </form>
+      <div id="lista" class="req-list"><div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Carregando…</div></div>
+    </main>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/mock-db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/tecnico-manutencao.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hora Certa — reserva de salas e equipamentos do ICET/UFAM.">
+  <meta name="theme-color" content="#0E1311">
+  <title>Aprovações — Hora Certa</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="app" data-menu="aprovacoes">
+    <main id="conteudo" class="main" tabindex="-1">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Aprovações de reserva</h1>
+          <p class="page-sub">Pedidos de reserva esperando a sua decisão. O horário fica guardado até você aprovar ou recusar.</p>
+        </div>
+      </header>
+      <form id="filtros" class="card filters" aria-label="Filtros" novalidate>
+        <div class="field grow"><label class="label" for="busca">Recurso, solicitante ou código</label><input class="input" id="busca" name="busca" type="search" placeholder="Ex.: projetor, Lucas, R-2026-0019" maxlength="60"></div>
+        <div class="field"><label class="label" for="categoria">Categoria</label><select class="input" id="categoria" name="categoria"><option value="">Todas</option><option value="sala">Salas</option><option value="equipamento">Equipamentos</option></select></div>
+        <div class="field"><label class="label" for="data">Data da reserva</label><input class="input" id="data" name="data" type="date"></div>
+        <div class="field"><label class="label" for="ordem">Ordenar</label><select class="input" id="ordem" name="ordem"><option value="data">Reservas mais próximas primeiro</option><option value="solicitacao">Pedidos mais antigos primeiro</option></select></div>
+      </form>
+      <p id="contagem" role="status" aria-live="polite"></p>
+      <div id="lista" class="req-list"><div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Carregando…</div></div>
+      <section class="card stack" aria-labelledby="t-decididas">
+        <div class="card-head card-pad-sm"><h2 id="t-decididas" class="section-title">Decididas nos últimos 7 dias</h2><a href="gestor-reservas.html?situacao=todas&data=todas" class="strong small">Ver todas as reservas</a></div>
+        <div id="decididas"><div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Carregando…</div></div>
+      </section>
+    </main>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/mock-db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/gestor-aprovacoes.js"></script>
+</body>
+</html>

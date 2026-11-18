@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-label="Hora Certa — ICET UFAM">
+  <rect width="520" height="120" fill="#0E1311"/>
+  <g transform="translate(20 12) scale(.92)">
+    <polygon points="30,3 90,3 117,52 90,101 30,101 3,52" fill="none" stroke="#19B98A" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M60 14v7M106 52h-7M60 90v-7M14 52h7" stroke="#E8EEEC" stroke-width="4" stroke-linecap="round"/>
+    <path d="M43 44L58 61L85 30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="58" cy="61" r="5.5" fill="#19B98A"/>
+  </g>
+  <text x="152" y="70" font-family="Chakra Petch, Arial, sans-serif" font-weight="700" font-size="54" letter-spacing="2.5" fill="#fff">HORA <tspan fill="#19B98A">CERTA</tspan></text>
+  <text x="154" y="98" font-family="Chakra Petch, Arial, sans-serif" font-weight="600" font-size="13" letter-spacing="5.5" fill="#8FA19A">ICET · UFAM</text>
+</svg>
