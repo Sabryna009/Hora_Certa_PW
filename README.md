@@ -1,52 +1,66 @@
-# Hora Certa — Front-end
+# Hora Certa - Front-end
 
 Sistema web de reserva de salas e equipamentos do ICET/UFAM (projeto ICET-Reserva).
 Feito com **HTML5 semântico, CSS3 e JavaScript puro (ES6+)**, sem frameworks, como pede a proposta.
 
 ## Como abrir no VS Code
 
-1. Abra a pasta `hora-certa` no VS Code (*Arquivo › Abrir pasta*).
-2. Instale a extensão **Live Server** (Ritwick Dey).
-3. Clique com o botão direito em `index.html` › **Open with Live Server**.
+1. Baixe o projeto: `git clone https://github.com/Sabryna009/Hora_Certa_PW.git`
+2. Abra a pasta `Hora_Certa_PW` no VS Code (*Arquivo › Abrir pasta*).
+3. Instale a extensão **Live Server** (Ritwick Dey).
+4. Clique com o botão direito em `index.html` › **Open with Live Server**.
 
 Também funciona abrindo o `index.html` direto no navegador (dois cliques).
 As fontes (Chakra Petch e Inter) vêm do Google Fonts. Sem internet, o navegador usa uma fonte do sistema.
 
-## Contas de demonstração
+## Contas e perfis
+
+Só o **gestor** já vem cadastrado. Usuários comuns e técnicos criam a própria conta em **Criar conta**.
 
 | Perfil | E-mail | Senha |
 |---|---|---|
-| Usuário comum | maria.oliveira@ufam.edu.br | Senha123 |
-| Técnico | bruno.santos@ufam.edu.br | Tecnico123 |
 | Gestor | carlos.lima@ufam.edu.br | Gestor123 |
 
-Cada perfil cai numa tela inicial diferente depois do login:
+A conta do gestor aparece só na entrada do gestor (`gestor-login.html`), não na tela de login comum.
 
-| Perfil | Entrada | Tela inicial |
-|---|---|---|
-| Usuário comum | `index.html` | `inicio.html` |
-| Técnico | `index.html` | `tecnico-agenda.html` (Agenda do dia) |
-| Gestor | `gestor-login.html` (ou `index.html`) | `gestor-painel.html` |
+| Perfil | Como consegue a conta | Entrada | Tela inicial |
+|---|---|---|---|
+| Usuário comum | Cria em **Criar conta** | `index.html` | `inicio.html` |
+| Técnico | Cria a conta como "Técnico administrativo", pede o acesso em **Meu perfil** e um gestor aprova | `index.html` | `tecnico-agenda.html` (Agenda do dia) |
+| Gestor | Já vem cadastrado (ou um gestor aprova o pedido de um docente/técnico) | `gestor-login.html` | `gestor-painel.html` |
 
-No modo demonstração, os dados ficam no `localStorage` do navegador.
-Na tela de login, o botão **Restaurar dados de demonstração** volta tudo ao início
-(use-o uma vez para ver os exemplos novos: pedidos pendentes, chamados, entregas atrasadas).
+## Dados de exemplo
+
+No modo demonstração, os dados ficam no `localStorage` do navegador. Cada pessoa tem os seus, no próprio computador.
+
+O sistema já vem com:
+- **Bloco A — salas de aula:** 103 a 113, 203 a 213 e 303 a 313 (o primeiro número é o andar). 40 lugares; as salas 111, 112 e 113 de cada andar têm 60. A **Sala 108** está em manutenção.
+- **Bloco D — laboratórios:** 107 a 113, 207 a 213 e 307 a 313, cada um com seu tipo (Informática, Física, Química, Eletrônica, Redes ou Biologia).
+- **Projetores**, cada um guardado numa sala: Epson 01 (Sala 104 · Bloco A), BenQ 02 (Sala 204 · Bloco A), Epson 03 (Sala 306 · Bloco A), BenQ 04 (Laboratório 208 · Bloco D, em manutenção) e Epson 05 (Laboratório 310 · Bloco D).
+- **Notebooks:** Dell 01 e Lenovo 02, na Secretaria acadêmica.
+- **Aulas já marcadas pelo gestor** na semana, em cerca de 1 a cada 3 salas, para aparecerem salas livres e ocupadas.
+- **Dois chamados de manutenção** abertos (Sala 108 e Projetor BenQ 04).
+
+Na tela de login, o botão **Restaurar dados de demonstração** apaga tudo o que foi criado no navegador e volta para esses dados.
+Use-o uma vez depois de atualizar o projeto, para o navegador não ficar com dados de versões antigas.
+
+**Consultar se uma sala está livre:** na tela **Recursos**, escolha a data e o horário e digite na busca o número (`204`), o bloco (`bloco d`) ou o tipo (`química`). Cada cartão mostra se está livre ou ocupado naquele horário e a partir de que horas fica livre.
 
 ## Estrutura
 
 ```
-hora-certa/
+Hora_Certa_PW/
 ├── index.html                 Login
 ├── cadastro.html              Criar conta
 ├── recuperar-senha.html       Esqueci minha senha
 ├── redefinir-senha.html       Criar nova senha (link do e-mail)
-├── inicio.html                Início do usuário
-├── recursos.html              Busca de salas/equipamentos com filtros
+├── inicio.html                Início do usuário (com avisos de aprovação/recusa)
+├── recursos.html              Busca de salas/equipamentos por nome, número, bloco e horário
 ├── recurso.html               Detalhe do recurso + agenda da semana
-├── nova-reserva.html          Nova reserva (com bloqueio de conflito)
-├── reserva-confirmada.html    Confirmação
-├── minhas-reservas.html       Reservas ativas + cancelamento
-├── historico.html             Histórico (concluídas e canceladas)
+├── nova-reserva.html          Pedido de reserva (com bloqueio de conflito)
+├── reserva-confirmada.html    Confirmação do pedido
+├── minhas-reservas.html       Reservas ativas e pendentes + cancelamento
+├── historico.html             Histórico (concluídas, canceladas e recusadas)
 ├── perfil.html                Dados, foto, senha e pedido de acesso (técnico ou gestor)
 ├── gestor-login.html          Entrada exclusiva do gestor
 ├── gestor-painel.html         Painel do gestor (pendências, pedidos de acesso, manutenção)
@@ -64,7 +78,7 @@ hora-certa/
     ├── config.js              ← regras ajustáveis (horários, duração, domínio do e-mail…)
     ├── utils.js               Datas, formatação, escape de HTML
     ├── validators.js          Todas as validações
-    ├── mock-db.js             API de demonstração (simula o back-end)
+    ├── mock-db.js             API de demonstração (simula o back-end) e dados de exemplo
     ├── auth.js                Sessão, login/logout e proteção de páginas
     ├── api.js                 Chamadas ao servidor (mock ou fetch)
     ├── ui.js                  Logo, menu, modais, avisos, erros de formulário
@@ -85,15 +99,16 @@ hora-certa/
 - A entrada do gestor (`gestor-login.html`) recusa contas que não sejam de gestor, sem criar sessão.
 - Recuperação de senha com link de uso único que vale 30 minutos. A mensagem é a mesma exista ou não a conta, para não revelar quem está cadastrado.
 - Foto de perfil: JPG, PNG ou WEBP de até 5 MB. A imagem é recortada em quadrado e reduzida antes de salvar.
-- Perfis: **comum**, **técnico** e **gestor**. Servidores com vínculo técnico podem pedir acesso de técnico; docentes e técnicos podem pedir acesso de gestor. Só um gestor aprova (em *Usuários e acessos* ou no painel). Discente é sempre usuário comum.
+- Perfis: **comum**, **técnico** e **gestor**. Toda conta nasce como usuário comum. Técnicos administrativos podem pedir acesso de técnico; docentes e técnicos podem pedir acesso de gestor. Só um gestor aprova (em *Usuários e acessos* ou no painel). Discente é sempre usuário comum.
 - O gestor também pode mudar o perfil de qualquer usuário, menos o próprio.
 
 **Reservas**
 - **Aprovação do gestor:** toda reserva feita por usuário comum ou técnico nasce como *Aguardando aprovação*. Só o gestor aprova ou recusa (a recusa exige motivo, de 5 a 200 caracteres). Reservas feitas pelo gestor já nascem aprovadas. Para desligar a aprovação, mude `EXIGIR_APROVACAO` para `false` em `js/config.js`.
-- O pedido pendente já segura o horário: ninguém consegue reservar por cima enquanto o gestor decide. Se for recusado, o horário fica livre de novo.
+- O pedido pendente já segura o horário: ninguém consegue reservar por cima enquanto o gestor decide. Se for recusado ou cancelado, o horário fica livre de novo.
 - Pedido que não for analisado até o horário de início vira *Não analisada a tempo*.
 - O usuário vê um aviso na tela inicial quando o pedido é aprovado ou recusado (com o motivo).
-- **Bloqueio de conflito:** não deixa reservar o mesmo recurso em horário que se sobrepõe a outra reserva aprovada ou pendente. A tela avisa na hora e sugere os horários livres do dia, e a API confere de novo ao confirmar.
+- **Bloqueio de conflito:** não deixa reservar o mesmo recurso em horário que se sobrepõe a outra reserva aprovada ou pendente. A tela avisa na hora e sugere os horários livres do dia, e a API confere de novo ao confirmar. Horários colados são aceitos (08:00–10:00 e 10:00–12:00).
+- A mesma pessoa pode reservar recursos diferentes no mesmo horário (por exemplo, uma sala e um projetor).
 - O horário de término precisa ser depois do início, com duração de 30 minutos a 4 horas.
 - Funcionamento das 07:00 às 22:00, de segunda a sábado, em horários de 30 em 30 minutos.
 - Não aceita data passada nem horário que já passou; dá para reservar com até 60 dias de antecedência.
@@ -114,12 +129,29 @@ hora-certa/
 
 Todos os valores numéricos ficam em `js/config.js`.
 
+## Trabalhando em grupo (Git)
+
+Antes de começar a mexer, baixe o que os outros enviaram:
+
+```bash
+git pull
+```
+
+Depois de mudar alguma coisa, envie:
+
+```bash
+git add .
+git commit -m "o que você mudou"
+git push
+```
+
 ## Ligando no back-end Node.js/Express
 
 1. Em `js/config.js`, troque `USAR_MOCK: true` por `false` e ajuste `API_URL`.
 2. A API deve responder em JSON. Em caso de erro, use o status HTTP certo e o corpo `{ "mensagem": "...", "campo": "email" }`. O `campo` é opcional e faz o erro aparecer embaixo do campo certo.
 3. O login devolve `{ token, usuario }`. O front envia `Authorization: Bearer <token>` em todas as chamadas. Uma resposta 401 leva o usuário de volta ao login.
 4. Habilite CORS no Express se o front rodar em outra porta.
+5. Com o back-end, os dados de exemplo deixam de existir. Crie o **primeiro gestor direto no banco de dados**; depois disso, é ele quem aprova os próximos pelo sistema.
 
 | Método | Rota | Uso |
 |---|---|---|
@@ -166,7 +198,7 @@ Todos os valores numéricos ficam em `js/config.js`.
 | PATCH | /chamados/:id/iniciar | — |
 | PATCH | /chamados/:id/concluir | `{ solucao, liberar }` |
 
-O formato exato de cada objeto (usuário, recurso, reserva) está em `js/mock-db.js`, que serve de "contrato" para o back-end.
+O formato exato de cada objeto (usuário, recurso, reserva, chamado) está em `js/mock-db.js`, que serve de "contrato" para o back-end.
 
 **Importante para o servidor:** repita todas as validações no back-end. A checagem de conflito precisa ser feita no banco, dentro de uma transação, por exemplo:
 
