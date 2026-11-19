@@ -144,3 +144,50 @@ CREATE TABLE reservas (
 CREATE INDEX reservas_usuario_idx ON reservas ("usuarioId");
 CREATE INDEX reservas_data_idx ON reservas (data);
 
+
+
+-- ============ chamados ============
+CREATE TABLE chamados (
+  id             integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  codigo         varchar(20)  NOT NULL,
+  "recursoId"    bigint       NOT NULL,
+  descricao      varchar(300) NOT NULL,
+  prioridade     varchar(10)  NOT NULL,
+  status         varchar(20)  NOT NULL DEFAULT 'aberto',
+  origem         varchar(20)  NOT NULL DEFAULT 'manual',
+  "reservaId"    integer,
+  "abertoPor"    bigint       NOT NULL,
+  "abertoEm"     timestamptz  NOT NULL DEFAULT now(),
+  "iniciadoPor"  bigint,
+  "iniciadoEm"   timestamptz,
+  "concluidoPor" bigint,
+  "concluidoEm"  timestamptz,
+  solucao        varchar(300),
+
+  CONSTRAINT chamados_codigo_uk UNIQUE (codigo),
+  CONSTRAINT chamados_recurso_fk FOREIGN KEY ("recursoId") REFERENCES recursos(id) ON DELETE RESTRICT,
+  CONSTRAINT chamados_reserva_fk FOREIGN KEY ("reservaId") REFERENCES reservas(id) ON DELETE RESTRICT,
+  CONSTRAINT chamados_abertopor_fk FOREIGN KEY ("abertoPor") REFERENCES usuarios(id) ON DELETE RESTRICT,
+  CONSTRAINT chamados_iniciadopor_fk FOREIGN KEY ("iniciadoPor") REFERENCES usuarios(id) ON DELETE RESTRICT,
+  CONSTRAINT chamados_concluidopor_fk FOREIGN KEY ("concluidoPor") REFERENCES usuarios(id) ON DELETE RESTRICT,
+
+  CONSTRAINT chamados_codigo_ck CHECK (codigo ~ '^CH-[0-9]{4,}$'),
+  CONSTRAINT chamados_descricao_ck CHECK (
+    char_length(descricao) BETWEEN 10 AND 300 AND descricao = btrim(descricao) AND descricao !~ '[<>]'),
+  CONSTRAINT chamados_prioridade_ck CHECK (prioridade IN ('alta','media','baixa')),
+  CONSTRAINT chamados_status_ck CHECK (status ~ '^[a-z_]{4,20}$'),
+  CONSTRAINT chamados_origem_ck CHECK (origem ~ '^[a-z_]{4,20}$'),
+  CONSTRAINT chamados_inicio_par_ck CHECK (("iniciadoPor" IS NULL) = ("iniciadoEm" IS NULL)),
+  CONSTRAINT chamados_conclusao_par_ck CHECK (
+    ("concluidoPor" IS NULL) = ("concluidoEm" IS NULL)
+    AND ("solucao" IS NULL) = ("concluidoEm" IS NULL)),
+  CONSTRAINT chamados_solucao_ck CHECK (
+    solucao IS NULL OR (char_length(solucao) BETWEEN 5 AND 300 AND solucao = btrim(solucao) AND solucao !~ '[<>]'))
+);
+
+CREATE INDEX chamados_recurso_idx ON chamados ("recursoId") WHERE "concluidoEm" IS NULL;
+CREATE INDEX chamados_status_idx ON chamados (status);
+
+-- devolução só aceita 'ok' ou 'defeito' (contrato do front)
+ALTER TABLE reservas ADD CONSTRAINT reservas_estadodev_ck
+  CHECK ("estadoDevolucao" IS NULL OR "estadoDevolucao" IN ('ok','defeito'));
