@@ -3,6 +3,7 @@
 -- Ordem: usuarios, recursos, reservas, chamados, tokens, tentativas
 -- Uso:   psql "$DATABASE_URL" -f db/schema.sql
 
+
 -- ============ usuarios ============
 CREATE TABLE usuarios (
   id                  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -17,8 +18,10 @@ CREATE TABLE usuarios (
   foto                text,
   "criadoEm"          timestamptz  NOT NULL DEFAULT now(),
 
+
   CONSTRAINT usuarios_email_uk     UNIQUE (email),
   CONSTRAINT usuarios_matricula_uk UNIQUE (matricula),
+
 
   CONSTRAINT usuarios_nome_ck CHECK (
     char_length(nome) >= 5
@@ -40,4 +43,35 @@ CREATE TABLE usuarios (
   CONSTRAINT usuarios_foto_ck CHECK (
     foto IS NULL OR (length(foto) <= 500000
     AND foto ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+);
+
+
+-- ============ recursos ============
+CREATE TABLE recursos (
+  id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nome           varchar(60)  NOT NULL,
+  categoria      varchar(12)  NOT NULL,
+  patrimonio     varchar(30)  NOT NULL,
+  "local"        varchar(80)  NOT NULL,
+  capacidade     integer,
+  descricao      text         NOT NULL DEFAULT '',
+  status         varchar(12)  NOT NULL DEFAULT 'disponivel',
+  "criadoEm"     timestamptz  NOT NULL DEFAULT now(),
+  "atualizadoEm" timestamptz  NOT NULL DEFAULT now(),
+
+  CONSTRAINT recursos_patrimonio_uk UNIQUE (patrimonio),
+
+  CONSTRAINT recursos_nome_ck CHECK (
+    char_length(nome) BETWEEN 3 AND 60 AND nome = btrim(nome) AND nome !~ '[<>]'),
+  CONSTRAINT recursos_categoria_ck CHECK (categoria IN ('sala','equipamento')),
+  CONSTRAINT recursos_patrimonio_ck CHECK (
+    patrimonio = upper(patrimonio) AND patrimonio ~ '^[A-Z0-9][A-Z0-9./ -]{1,29}$'),
+  CONSTRAINT recursos_local_ck CHECK (
+    char_length("local") BETWEEN 3 AND 80 AND "local" = btrim("local") AND "local" !~ '[<>]'),
+  CONSTRAINT recursos_capacidade_ck CHECK (
+    (categoria = 'sala' AND capacidade BETWEEN 1 AND 500)
+    OR (categoria = 'equipamento' AND capacidade IS NULL)),
+  CONSTRAINT recursos_descricao_ck CHECK (
+    char_length(descricao) <= 300 AND descricao !~ '[<>]'),
+  CONSTRAINT recursos_status_ck CHECK (status IN ('disponivel','manutencao','inativo'))
 );
