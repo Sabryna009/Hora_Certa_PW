@@ -75,3 +75,72 @@ CREATE TABLE recursos (
     char_length(descricao) <= 300 AND descricao !~ '[<>]'),
   CONSTRAINT recursos_status_ck CHECK (status IN ('disponivel','manutencao','inativo'))
 );
+
+============ reservas ============
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+CREATE TABLE reservas (
+  id               integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  codigo           varchar(20)  NOT NULL,
+  "recursoId"      bigint       NOT NULL,
+  "usuarioId"      bigint       NOT NULL,
+  data             date         NOT NULL,
+  inicio           time         NOT NULL,
+  fim              time         NOT NULL,
+  finalidade       varchar(200) NOT NULL,
+  status           varchar(10)  NOT NULL DEFAULT 'pendente',
+  "canceladoPor"   varchar(20),
+  "canceladoEm"    timestamptz,
+  "decididoPor"    bigint,
+  "decididoEm"     timestamptz,
+  "motivoRecusa"   varchar(200),
+  "avisoPendente"  boolean      NOT NULL DEFAULT false,
+  "retiradaEm"     timestamptz,
+  "retiradaPor"    bigint,
+  "devolucaoEm"    timestamptz,
+  "devolucaoPor"   bigint,
+  "estadoDevolucao" varchar(10),
+  "obsEntrega"     text,
+  "criadoEm"       timestamptz  NOT NULL DEFAULT now(),
+
+  CONSTRAINT reservas_codigo_uk UNIQUE (codigo),
+  CONSTRAINT reservas_recurso_fk FOREIGN KEY ("recursoId") REFERENCES recursos(id) ON DELETE RESTRICT,
+  CONSTRAINT reservas_usuario_fk FOREIGN KEY ("usuarioId") REFERENCES usuarios(id) ON DELETE RESTRICT,
+  CONSTRAINT reservas_decididopor_fk FOREIGN KEY ("decididoPor") REFERENCES usuarios(id) ON DELETE RESTRICT,
+  CONSTRAINT reservas_retiradapor_fk FOREIGN KEY ("retiradaPor") REFERENCES usuarios(id) ON DELETE RESTRICT,
+  CONSTRAINT reservas_devolucaopor_fk FOREIGN KEY ("devolucaoPor") REFERENCES usuarios(id) ON DELETE RESTRICT,
+
+  CONSTRAINT reservas_codigo_ck CHECK (codigo ~ '^R-[0-9]{4}-[0-9]{4,}$'),
+  CONSTRAINT reservas_horario_ck CHECK (
+    inicio >= time '07:00' AND fim <= time '22:00' AND fim > inicio),
+  CONSTRAINT reservas_passo_ck CHECK (
+    extract(minute FROM inicio) IN (0, 30) AND extract(second FROM inicio) = 0
+    AND extract(minute FROM fim) IN (0, 30) AND extract(second FROM fim) = 0),
+  CONSTRAINT reservas_duracao_ck CHECK (
+    fim - inicio BETWEEN interval '30 minutes' AND interval '4 hours'),
+  CONSTRAINT reservas_dia_ck CHECK (extract(dow FROM data) <> 0),
+  CONSTRAINT reservas_finalidade_ck CHECK (
+    char_length(finalidade) BETWEEN 5 AND 200 AND finalidade = btrim(finalidade) AND finalidade !~ '[<>]'),
+  CONSTRAINT reservas_status_ck CHECK (status IN ('ativa','pendente','cancelada','recusada')),
+  CONSTRAINT reservas_motivo_ck CHECK (
+    (status = 'recusada') = ("motivoRecusa" IS NOT NULL)
+    AND ("motivoRecusa" IS NULL OR (char_length("motivoRecusa") BETWEEN 5 AND 200 AND "motivoRecusa" !~ '[<>]'))),
+  CONSTRAINT reservas_decisao_par_ck CHECK (("decididoPor" IS NULL) = ("decididoEm" IS NULL)),
+  CONSTRAINT reservas_cancelamento_par_ck CHECK (("canceladoPor" IS NULL) = ("canceladoEm" IS NULL)),
+  CONSTRAINT reservas_retirada_par_ck CHECK (("retiradaPor" IS NULL) = ("retiradaEm" IS NULL)),
+  CONSTRAINT reservas_devolucao_par_ck CHECK (
+    ("devolucaoPor" IS NULL) = ("devolucaoEm" IS NULL)
+    AND ("estadoDevolucao" IS NULL) = ("devolucaoEm" IS NULL)),
+  CONSTRAINT reservas_devolucao_ordem_ck CHECK ("devolucaoEm" IS NULL OR "retiradaEm" IS NOT NULL),
+  CONSTRAINT reservas_obs_ck CHECK (
+    "obsEntrega" IS NULL OR (char_length("obsEntrega") <= 500 AND "obsEntrega" !~ '[<>]')),
+
+  CONSTRAINT reservas_sem_conflito EXCLUDE USING gist (
+    "recursoId" WITH =,
+    tsrange(data + inicio, data + fim) WITH &&
+  ) WHERE (status IN ('ativa','pendente'))
+);
+
+CREATE INDEX reservas_usuario_idx ON reservas ("usuarioId");
+CREATE INDEX reservas_data_idx ON reservas (data);
+
