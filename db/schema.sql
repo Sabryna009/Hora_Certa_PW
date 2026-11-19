@@ -76,7 +76,7 @@ CREATE TABLE recursos (
   CONSTRAINT recursos_status_ck CHECK (status IN ('disponivel','manutencao','inativo'))
 );
 
-============ reservas ============
+-- ============ reservas ============
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE TABLE reservas (
@@ -191,3 +191,36 @@ CREATE INDEX chamados_status_idx ON chamados (status);
 -- devolução só aceita 'ok' ou 'defeito' (contrato do front)
 ALTER TABLE reservas ADD CONSTRAINT reservas_estadodev_ck
   CHECK ("estadoDevolucao" IS NULL OR "estadoDevolucao" IN ('ok','defeito'));
+  
+
+-- ============ tokens ============
+CREATE TABLE tokens (
+  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "tokenHash" char(64)    NOT NULL,
+  "usuarioId" bigint      NOT NULL,
+  "criadoEm"  timestamptz NOT NULL DEFAULT now(),
+  "expiraEm"  timestamptz NOT NULL,
+  usado       boolean     NOT NULL DEFAULT false,
+
+  CONSTRAINT tokens_hash_uk UNIQUE ("tokenHash"),
+  CONSTRAINT tokens_usuario_fk FOREIGN KEY ("usuarioId") REFERENCES usuarios(id) ON DELETE CASCADE,
+  CONSTRAINT tokens_hash_ck CHECK ("tokenHash" ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT tokens_validade_ck CHECK (
+    "expiraEm" > "criadoEm" AND "expiraEm" <= "criadoEm" + interval '30 minutes')
+);
+
+CREATE INDEX tokens_usuario_idx ON tokens ("usuarioId");
+
+
+-- ============ tentativas ============
+CREATE TABLE tentativas (
+  email          varchar(120) PRIMARY KEY,
+  contagem       integer      NOT NULL DEFAULT 0,
+  "bloqueadoAte" timestamptz,
+  "atualizadoEm" timestamptz  NOT NULL DEFAULT now(),
+
+  CONSTRAINT tentativas_email_ck CHECK (
+    email = lower(email) AND email = btrim(email) AND char_length(email) >= 3),
+  CONSTRAINT tentativas_contagem_ck CHECK (contagem >= 0)
+);
+
