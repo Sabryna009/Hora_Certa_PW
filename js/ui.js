@@ -457,7 +457,8 @@
     const app = U.qs('.app');
     const ativo = app.dataset.menu;
     const gestor = usuario.perfil === 'gestor';
-    const equipe = gestor || usuario.perfil === 'tecnico';
+    const tecnico = usuario.perfil === 'tecnico';
+    const equipe = gestor || tecnico;
     const itens = [
       ['inicio', 'Início', 'inicio.html', 'home'],
       ['recursos', 'Recursos', 'recursos.html', 'grid'],
@@ -490,11 +491,11 @@
         <a href="${HC.auth.paginaInicial(usuario)}" class="sidebar-logo" aria-label="Hora Certa — início" data-logo="escuro" data-tam="38"></a>
         <button type="button" class="icon-btn icon-btn-dark sidebar-fechar" data-fechar-menu aria-label="Fechar menu">${icone('x', 22, 2.4)}</button>
       </div>
-      <a href="nova-reserva.html" class="btn btn-primary btn-block">${icone('plus', 18, 2.6)}Nova reserva</a>
+      ${tecnico ? '' : `<a href="nova-reserva.html" class="btn btn-primary btn-block">${icone('plus', 18, 2.6)}Nova reserva</a>`}
       <nav class="nav" aria-label="Menu principal">
         ${gestor ? grupo('GESTÃO', itensGestor) : ''}
         ${equipe ? grupo('ATENDIMENTO', itensEquipe) : ''}
-        ${grupo('RESERVAS', itens)}
+        ${tecnico ? grupo('CONTA', itens.filter(([id]) => id === 'perfil')) : grupo('RESERVAS', itens)}
       </nav>
       <div class="user-box">
         <a class="user-info" href="perfil.html">
@@ -519,9 +520,9 @@
     if (gestor) {
       inferior = [['painel', 'Painel', 'gestor-painel.html', 'dashboard'], ['aprovacoes', 'Aprovações', 'gestor-aprovacoes.html', 'check'],
         ['agenda', 'Agenda', 'tecnico-agenda.html', 'clock'], ['reservas', 'Reservas', 'minhas-reservas.html', 'calendar'], ['perfil', 'Perfil', 'perfil.html', 'user']];
-    } else if (equipe) {
+    } else if (tecnico) {
       inferior = [['agenda', 'Agenda', 'tecnico-agenda.html', 'clock'], ['manutencao', 'Manutenção', 'tecnico-manutencao.html', 'wrench'],
-        ['recursos', 'Recursos', 'recursos.html', 'grid'], ['reservas', 'Reservas', 'minhas-reservas.html', 'calendar'], ['perfil', 'Perfil', 'perfil.html', 'user']];
+        ['perfil', 'Perfil', 'perfil.html', 'user']];
     } else {
       inferior = [['inicio', 'Início', 'inicio.html', 'home'], ['recursos', 'Recursos', 'recursos.html', 'grid'],
         ['reservas', 'Reservas', 'minhas-reservas.html', 'calendar'], ['perfil', 'Perfil', 'perfil.html', 'user']];

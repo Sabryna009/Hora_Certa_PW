@@ -346,6 +346,10 @@
     const nome = String(d.nome || '').trim().replace(/\s+/g, ' ');
     const m1 = V.nome(nome); if (m1) throw erro(m1, 422, 'nome');
     const m2 = V.vinculo(d.vinculo); if (m2) throw erro(m2, 422, 'vinculo');
+    // "Técnico administrativo" só é escolhido no cadastro: pelo perfil não dá para virar nem deixar de ser.
+    if (d.vinculo !== u.vinculo && (d.vinculo === 'tecnico' || u.vinculo === 'tecnico')) {
+      throw erro('O vínculo de técnico administrativo não pode ser alterado pelo perfil. Procure a secretaria.', 403, 'vinculo');
+    }
     u.nome = nome; u.vinculo = d.vinculo;
     if (u.vinculo === 'discente') { u.solicitacaoAcesso = null; u.solicitadoEm = null; }
     if (u.vinculo === 'docente' && u.solicitacaoAcesso === 'tecnico') { u.solicitacaoAcesso = null; u.solicitadoEm = null; }
@@ -570,6 +574,7 @@
   // =====================================================================
   function criarReserva(uid, d) {
     const u = exigirUsuario(uid);
+        if (u.perfil === 'tecnico') throw erro('Técnicos não fazem reservas. Se precisar de uma sala ou equipamento, peça ao gestor.', 403);
     const rec = recursoPor(d.recursoId);
     if (!rec || rec.status === 'inativo') throw erro('Escolha um recurso válido.', 422, 'recurso');
     if (rec.status === 'manutencao') throw erro(`${rec.nome} está em manutenção e não pode ser reservado agora.`, 409, 'recurso');

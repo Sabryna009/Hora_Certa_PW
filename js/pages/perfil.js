@@ -103,7 +103,15 @@
     nome.value = usuario.nome;
     U.qs('#email').value = usuario.email;
     U.qs('#matricula').value = usuario.matricula;
+    // A lista só tem Discente e Docente: ninguém vira "Técnico administrativo" pelo perfil.
+    // Quem se cadastrou como técnico administrativo vê o vínculo travado, como o SIAPE.
+    const ehTecnicoAdm = usuario.vinculo === 'tecnico';
+    if (ehTecnicoAdm && !vinculo.querySelector('option[value="tecnico"]')) {
+      vinculo.insertAdjacentHTML('beforeend', '<option value="tecnico">Técnico administrativo</option>');
+    }
     vinculo.value = usuario.vinculo;
+    vinculo.disabled = ehTecnicoAdm;
+    U.qs('#h-vinc').hidden = !ehTecnicoAdm;
   }
   nome.addEventListener('input', () => { if (nome.classList.contains('is-invalid')) ui.validarCampo(nome, V.nome(nome.value)); });
   formDados.addEventListener('submit', async (e) => {

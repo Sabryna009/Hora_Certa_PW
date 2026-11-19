@@ -68,6 +68,9 @@
     return 'inicio.html';
   }
 
+  // Páginas de usuário comum que o técnico também pode abrir
+  const PAGINAS_LIVRES_TECNICO = ['perfil.html'];
+
   /**
    * Coloque no começo de toda página interna.
    * Devolve o usuário logado ou null (e redireciona para o login).
@@ -77,6 +80,13 @@
     if (!s) {
       const atual = (location.pathname.split('/').pop() || 'inicio.html') + location.search;
       location.replace('index.html?next=' + encodeURIComponent(atual));
+      return null;
+    }
+    // Técnico não faz reservas: nas páginas de usuário comum, só "Meu perfil" abre para ele.
+    const pagina = location.pathname.split('/').pop() || 'inicio.html';
+    if (!opcoes.perfil && s.usuario.perfil === 'tecnico' && !PAGINAS_LIVRES_TECNICO.includes(pagina)) {
+      HC.ui && HC.ui.flash('Técnicos não fazem reservas. Use a Agenda do dia e a Manutenção.', 'info');
+      location.replace(paginaInicial(s.usuario));
       return null;
     }
     // opcoes.perfil pode ser 'gestor' ou uma lista, ex.: ['tecnico', 'gestor']
