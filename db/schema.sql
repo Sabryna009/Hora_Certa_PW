@@ -18,10 +18,8 @@ CREATE TABLE usuarios (
   foto                text,
   "criadoEm"          timestamptz  NOT NULL DEFAULT now(),
 
-
   CONSTRAINT usuarios_email_uk     UNIQUE (email),
   CONSTRAINT usuarios_matricula_uk UNIQUE (matricula),
-
 
   CONSTRAINT usuarios_nome_ck CHECK (
     char_length(nome) >= 5
@@ -69,12 +67,13 @@ CREATE TABLE recursos (
   CONSTRAINT recursos_local_ck CHECK (
     char_length("local") BETWEEN 3 AND 80 AND "local" = btrim("local") AND "local" !~ '[<>]'),
   CONSTRAINT recursos_capacidade_ck CHECK (
-    (categoria = 'sala' AND capacidade BETWEEN 1 AND 500)
+    (categoria = 'sala' AND capacidade IS NOT NULL AND capacidade BETWEEN 1 AND 500)
     OR (categoria = 'equipamento' AND capacidade IS NULL)),
   CONSTRAINT recursos_descricao_ck CHECK (
     char_length(descricao) <= 300 AND descricao !~ '[<>]'),
   CONSTRAINT recursos_status_ck CHECK (status IN ('disponivel','manutencao','inativo'))
 );
+
 
 -- ============ reservas ============
 CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -145,7 +144,6 @@ CREATE INDEX reservas_usuario_idx ON reservas ("usuarioId");
 CREATE INDEX reservas_data_idx ON reservas (data);
 
 
-
 -- ============ chamados ============
 CREATE TABLE chamados (
   id             integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -191,7 +189,7 @@ CREATE INDEX chamados_status_idx ON chamados (status);
 -- devolução só aceita 'ok' ou 'defeito' (contrato do front)
 ALTER TABLE reservas ADD CONSTRAINT reservas_estadodev_ck
   CHECK ("estadoDevolucao" IS NULL OR "estadoDevolucao" IN ('ok','defeito'));
-  
+
 
 -- ============ tokens ============
 CREATE TABLE tokens (
@@ -223,4 +221,3 @@ CREATE TABLE tentativas (
     email = lower(email) AND email = btrim(email) AND char_length(email) >= 3),
   CONSTRAINT tentativas_contagem_ck CHECK (contagem >= 0)
 );
-
