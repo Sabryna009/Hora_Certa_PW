@@ -2,6 +2,7 @@ const auth = require('../services/authService');
 
 const corpo = (req) => req.body || {};
 
+// ---------- Autenticação ----------
 async function login(req, res) {
   const { email, senha } = corpo(req);
   res.json(await auth.login(email, senha));

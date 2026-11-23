@@ -15,6 +15,7 @@ const HASH_FALSO = bcrypt.hashSync('nao-existe-' + crypto.randomBytes(8).toStrin
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
+// ---------- Token de login ----------
 function gerarToken(u) {
   return jwt.sign({ perfil: u.perfil }, config.jwt.segredo, {
     subject: String(u.id),
@@ -23,6 +24,7 @@ function gerarToken(u) {
   });
 }
 
+// ---------- Login ----------
 async function login(email, senha) {
   const e = texto(email).toLowerCase();
   if (!e || typeof senha !== 'string' || !senha) throw erro('Informe e-mail e senha.');
@@ -63,6 +65,7 @@ async function login(email, senha) {
   return { token: gerarToken(u), usuario: usuarioPublico(u) };
 }
 
+// ---------- Cadastro ----------
 async function cadastrar(d = {}) {
   const dados = {
     nome: V.normalizarNome(d.nome),
@@ -94,6 +97,7 @@ async function cadastrar(d = {}) {
   return { token: gerarToken(u), usuario: usuarioPublico(u) };
 }
 
+// ---------- Recuperação de senha ----------
 async function solicitarRecuperacao(email) {
   const e = texto(email).toLowerCase();
   const msg = V.email(e);

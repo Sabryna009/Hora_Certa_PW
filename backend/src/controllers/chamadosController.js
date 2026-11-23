@@ -3,6 +3,7 @@ const { param } = require('../utils/geral');
 
 const corpo = (req) => req.body || {};
 
+// ---------- Chamados de manutenção ----------
 async function listar(req, res) {
   const q = req.query;
   res.json(await chamados.listarChamados({ status: param(q, 'status'), busca: param(q, 'busca'), prioridade: param(q, 'prioridade') }));

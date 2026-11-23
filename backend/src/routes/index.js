@@ -9,13 +9,16 @@ const { atendimentoRoutes, chamadosRoutes, gestorRoutes } = require('./equipeRou
 
 const router = Router();
 
+// ---------- Saúde ----------
 router.get('/saude', async (req, res) => {
   await db.query('SELECT 1');
   res.json({ status: 'ok', banco: 'conectado', horario: new Date().toISOString() });
 });
 
+// ---------- Rotas públicas ----------
 router.use('/auth', authRoutes);
 
+// ---------- Rotas que exigem login ----------
 router.use('/usuarios', autenticar, usuariosRoutes);
 router.use('/recursos', autenticar, recursosRoutes);
 router.use('/reservas', autenticar, reservasRoutes);

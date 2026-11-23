@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { once } = require('events');
 
+// ---------- Ambiente de teste ----------
 require('dotenv').config({ path: path.resolve(__dirname, '..', '..', '.env'), quiet: true });
 if (!process.env.DATABASE_URL) throw new Error('Defina DATABASE_URL no .env da raiz para rodar os testes.');
 const SCHEMA = 'api_teste_' + Date.now().toString(36);
@@ -29,6 +30,7 @@ let servidor;
 let BASE;
 const s = {};
 
+// ---------- Ajudantes ----------
 async function api(metodo, caminho, { token, corpo, query, bruto } = {}) {
   let url = BASE + caminho;
   if (query) url += '?' + new URLSearchParams(query);
@@ -65,6 +67,7 @@ function proximoDomingo() {
 }
 const PNG_1PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
+// ---------- Preparação e limpeza ----------
 before(async () => {
   admin = new Client({ connectionString: URL_DIRETA });
   await admin.connect();
@@ -94,6 +97,7 @@ after(async () => {
   }
 });
 
+// ---------- Testes ----------
 test('saúde: API e banco no ar', async () => {
   const d = esperar(await api('GET', '/api/saude'), 200);
   assert.equal(d.status, 'ok');

@@ -9,6 +9,7 @@ const chamados = require('./chamadosService');
 
 const naoEncontrada = () => erro('Reserva não encontrada.', 404);
 
+// ---------- Agenda do dia ----------
 async function agendaAtendimento(u, data) {
   if (!D.isISODate(data)) throw erro('Data inválida.', 422);
   const agora = D.agoraLocal();
@@ -26,6 +27,7 @@ async function agendaAtendimento(u, data) {
   };
 }
 
+// ---------- Retirada ----------
 async function registrarRetirada(u, id, obs) {
   return db.transacao(async (c) => {
     const r = await reservas.travar(c, id);
@@ -48,6 +50,7 @@ async function registrarRetirada(u, id, obs) {
   });
 }
 
+// ---------- Devolução ----------
 async function registrarDevolucao(u, id, d = {}) {
   return db.transacao(async (c) => {
     const r = await reservas.travar(c, id);
@@ -78,6 +81,7 @@ async function registrarDevolucao(u, id, d = {}) {
   });
 }
 
+// ---------- Estatísticas da equipe ----------
 async function estatisticasEquipe() {
   const agora = D.agoraLocal();
   const [hoje, { rows: [n] }] = await Promise.all([

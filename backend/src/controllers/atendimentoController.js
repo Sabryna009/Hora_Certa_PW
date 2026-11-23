@@ -3,6 +3,7 @@ const { param } = require('../utils/geral');
 
 const corpo = (req) => req.body || {};
 
+// ---------- Atendimento ----------
 async function agenda(req, res) {
   res.json(await atendimento.agendaAtendimento(req.usuario, param(req.query, 'data')));
 }

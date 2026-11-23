@@ -17,6 +17,7 @@ async function buscarPorId(id, executor = db) {
   return u || null;
 }
 
+// ---------- Próprio usuário ----------
 function meusDados(u) {
   return usuarioPublico(u);
 }
@@ -66,6 +67,7 @@ async function removerFoto(u) {
   return usuarioPublico(novo);
 }
 
+// ---------- Pedidos de acesso ----------
 async function solicitarAcesso(u, tipo) {
   if (!['tecnico', 'gestor'].includes(tipo)) throw erro('Tipo de acesso inválido.', 422);
   if (u.perfil === 'gestor') throw erro('Você já é gestor.', 409);
@@ -83,6 +85,7 @@ async function cancelarSolicitacaoAcesso(u) {
   return usuarioPublico(novo);
 }
 
+// ---------- Gestão de pessoas (gestor) ----------
 async function listarSolicitacoesAcesso() {
   const { rows } = await db.query(
     `SELECT * FROM usuarios WHERE "solicitacaoAcesso" IS NOT NULL ORDER BY "solicitadoEm", id`);

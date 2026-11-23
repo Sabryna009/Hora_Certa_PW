@@ -1,3 +1,4 @@
+// ---------- Ids ----------
 function idTexto(v) {
   const s = String(v ?? '').trim();
   return /^[1-9]\d{0,17}$/.test(s) ? s : null;
@@ -10,6 +11,7 @@ function idNumero(v) {
   return n <= 2147483647 ? n : null;
 }
 
+// ---------- Textos ----------
 function texto(v) {
   if (typeof v === 'string') return v.trim();
   if (typeof v === 'number' && Number.isFinite(v)) return String(v);
@@ -20,6 +22,7 @@ function norm(s) {
   return String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
+// ---------- Parâmetros da requisição ----------
 function param(query, nome) {
   let v = query ? query[nome] : undefined;
   if (Array.isArray(v)) v = v[0];

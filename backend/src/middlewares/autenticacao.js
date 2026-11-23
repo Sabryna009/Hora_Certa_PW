@@ -4,6 +4,7 @@ const db = require('../db');
 const { erro } = require('../erros');
 const { idTexto } = require('../utils/geral');
 
+// ---------- Autenticação ----------
 async function autenticar(req, res, next) {
   const [tipo, token] = String(req.get('authorization') || '').split(' ');
   if (tipo !== 'Bearer' || !token) throw erro('Faça login para continuar.', 401);
@@ -20,6 +21,7 @@ async function autenticar(req, res, next) {
   next();
 }
 
+// ---------- Permissões por perfil ----------
 function exigirPerfil(...perfis) {
   const mensagem = perfis.length === 1 && perfis[0] === 'gestor'
     ? 'Acesso permitido apenas para gestores.'

@@ -3,6 +3,7 @@ const { param, paramBool } = require('../utils/geral');
 
 const corpo = (req) => req.body || {};
 
+// ---------- Consultas ----------
 async function listar(req, res) {
   const q = req.query;
   res.json(await recursos.listarRecursos(req.usuario, {
@@ -15,6 +16,8 @@ async function listar(req, res) {
 async function obter(req, res) {
   res.json(await recursos.obterRecurso(req.usuario, req.params.id));
 }
+
+// ---------- CRUD do gestor ----------
 async function criar(req, res) {
   res.status(201).json(await recursos.criarRecurso(corpo(req)));
 }
@@ -30,6 +33,8 @@ async function resumo(req, res) {
 async function excluir(req, res) {
   res.json(await recursos.excluirRecurso(req.params.id));
 }
+
+// ---------- Agenda e disponibilidade ----------
 async function ocupacao(req, res) {
   res.json(await recursos.ocupacao(req.usuario, req.params.id, param(req.query, 'de'), param(req.query, 'ate')));
 }

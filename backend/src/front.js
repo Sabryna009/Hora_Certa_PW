@@ -5,11 +5,13 @@ const express = require('express');
 const RAIZ = path.resolve(__dirname, '..', '..');
 const PASTAS_PUBLICAS = ['css', 'js', 'assets'];
 
+// ---------- Configuração do front ----------
 const AJUSTE_CONFIG = `
 HC.config.USAR_MOCK = false;
 HC.config.API_URL = '/api';
 `;
 
+// ---------- Arquivos do site ----------
 function servirFront() {
   const router = express.Router();
 

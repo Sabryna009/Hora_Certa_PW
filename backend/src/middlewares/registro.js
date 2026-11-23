@@ -1,5 +1,6 @@
 const config = require('../config');
 
+// ---------- Registro das requisições ----------
 function registrarRequisicoes(req, res, next) {
   if (!config.logRequisicoes) return next();
   const inicio = process.hrtime.bigint();
@@ -12,6 +13,7 @@ function registrarRequisicoes(req, res, next) {
   next();
 }
 
+// ---------- Cabeçalhos de segurança ----------
 function cabecalhosSeguranca(req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');

@@ -5,9 +5,11 @@ if (!config.databaseUrl) {
   throw new Error('Defina DATABASE_URL no arquivo .env da raiz do repositório (veja .env.example).');
 }
 
+// ---------- Formato dos dados ----------
 types.setTypeParser(1082, (v) => v);
 types.setTypeParser(1083, (v) => v.slice(0, 5));
 
+// ---------- Pool de conexões ----------
 const pool = new Pool({
   connectionString: config.databaseUrl,
   max: 10,
@@ -20,6 +22,7 @@ pool.on('error', (err) => {
   console.error('[banco] conexão ociosa encerrada:', err.message);
 });
 
+// ---------- Consultas e transações ----------
 function query(texto, params) {
   return pool.query(texto, params);
 }
@@ -39,6 +42,7 @@ async function transacao(fn) {
   }
 }
 
+// ---------- Verificação da conexão ----------
 async function verificarConexao() {
   const { rows: [info] } = await pool.query(`
     SELECT current_database() AS banco,

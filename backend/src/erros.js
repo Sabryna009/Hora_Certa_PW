@@ -1,3 +1,4 @@
+// ---------- Erro padrão da API ----------
 class ApiError extends Error {
   constructor(mensagem, status = 400, campo = null, extras = null) {
     super(mensagem);

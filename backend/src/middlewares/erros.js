@@ -1,5 +1,6 @@
 const { ApiError } = require('../erros');
 
+// ---------- Erros do PostgreSQL ----------
 const UNICOS = {
   usuarios_email_uk: [409, 'email', 'Já existe uma conta com este e-mail. Tente entrar ou recuperar a senha.'],
   usuarios_matricula_uk: [409, 'matricula', 'Esta matrícula/SIAPE já está cadastrada.'],
@@ -19,6 +20,7 @@ const CHECKS = {
 
 const ERROS_CONEXAO = ['ECONNREFUSED', 'ENOTFOUND', 'ETIMEDOUT', 'ECONNRESET', 'EAI_AGAIN', '57P01', '57P03', '08000', '08001', '08006'];
 
+// ---------- Conversão de erros ----------
 function converter(err) {
   if (err instanceof ApiError) return err;
 
@@ -50,6 +52,7 @@ function converter(err) {
   return new ApiError('Erro inesperado. Tente novamente.', 500, null, { interno: err });
 }
 
+// ---------- Respostas de erro ----------
 function rotaNaoEncontrada(req, res) {
   res.status(404).json({ mensagem: 'Rota não encontrada.' });
 }

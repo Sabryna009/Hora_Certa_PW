@@ -1,6 +1,7 @@
 const path = require('path');
 const crypto = require('crypto');
 
+// ---------- Variáveis de ambiente (.env) ----------
 require('dotenv').config({ path: path.resolve(__dirname, '..', '..', '.env'), quiet: true });
 
 const ambiente = process.env.NODE_ENV || 'development';
@@ -19,6 +20,7 @@ function booleano(nome, padrao) {
   return ['true', '1', 'sim'].includes(String(v).toLowerCase());
 }
 
+// ---------- Fuso horário ----------
 const fuso = process.env.FUSO_HORARIO || 'America/Manaus';
 try {
   new Intl.DateTimeFormat('pt-BR', { timeZone: fuso });
@@ -26,11 +28,13 @@ try {
   throw new Error(`FUSO_HORARIO inválido: "${fuso}". Use um nome como America/Manaus.`);
 }
 
+// ---------- Banco de dados ----------
 const dbSchema = process.env.DB_SCHEMA || null;
 if (dbSchema && !/^[a-z_][a-z0-9_]{0,62}$/.test(dbSchema)) {
   throw new Error('DB_SCHEMA inválido: use só letras minúsculas, números e _.');
 }
 
+// ---------- Login (JWT) ----------
 let jwtSegredo = process.env.JWT_SECRET;
 let jwtTemporario = false;
 if (!jwtSegredo) {
@@ -39,6 +43,7 @@ if (!jwtSegredo) {
   jwtTemporario = true;
 }
 
+// ---------- CORS ----------
 const corsOrigens = (process.env.CORS_ORIGENS || '')
   .split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -60,6 +65,7 @@ module.exports = {
   mostrarLinkRecuperacao: booleano('MOSTRAR_LINK_RECUPERACAO', !producao),
   logRequisicoes: booleano('LOG_REQUISICOES', true),
 
+  // ---------- Regras de negócio ----------
   regras: Object.freeze({
     DOMINIO_EMAIL: 'ufam.edu.br',
     SENHA_MIN: 8,

@@ -8,6 +8,7 @@ const { chamadoPublico } = require('./formatos');
 const PRIORIDADES = ['baixa', 'media', 'alta'];
 const naoEncontrado = () => erro('Chamado não encontrado.', 404);
 
+// ---------- Consulta base ----------
 const SELECT_CHAMADOS = `
   SELECT c.*,
          rec.nome       AS "_recNome",
@@ -46,6 +47,7 @@ async function travar(c, id) {
   return ch || null;
 }
 
+// ---------- Abrir chamado ----------
 async function criar(c, u, d, campoDescricao = 'descricao') {
   const recursoId = idTexto(d.recursoId);
   const { rows: [rec] } = recursoId
@@ -78,6 +80,7 @@ async function abrirChamado(u, d = {}) {
   });
 }
 
+// ---------- Listar e consultar ----------
 async function listarChamados(f = {}) {
   const params = [];
   const conds = [];
@@ -103,6 +106,7 @@ async function obterChamado(id) {
   return ch;
 }
 
+// ---------- Atendimento do chamado ----------
 async function iniciarChamado(u, id) {
   return db.transacao(async (c) => {
     const ch = await travar(c, id);

@@ -19,6 +19,7 @@ async function buscarPorId(id, executor = db, travar = false) {
   return r || null;
 }
 
+// ---------- Consultas ----------
 async function listarRecursos(u, f = {}) {
   const params = [];
   const conds = [];
@@ -41,6 +42,7 @@ async function obterRecurso(u, id) {
   return r;
 }
 
+// ---------- CRUD do gestor ----------
 async function validarRecurso(executor, d, ignorarId = null) {
   const { erros, dados } = V.recurso(d);
   const campo = Object.keys(erros)[0];
@@ -125,6 +127,7 @@ async function excluirRecurso(id) {
   return { ok: true };
 }
 
+// ---------- Agenda e disponibilidade ----------
 async function ocupacao(u, id, de, ate) {
   const r = await obterRecurso(u, id);
   const fimPeriodo = ate || de;

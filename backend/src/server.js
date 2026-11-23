@@ -2,6 +2,7 @@ const config = require('./config');
 const db = require('./db');
 const { criarApp } = require('./app');
 
+// ---------- Inicialização do servidor ----------
 async function iniciar() {
   console.log('Hora Certa — iniciando a API...');
   try {

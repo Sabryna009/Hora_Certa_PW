@@ -6,11 +6,13 @@ const { servirFront } = require('./front');
 const { registrarRequisicoes, cabecalhosSeguranca } = require('./middlewares/registro');
 const { rotaNaoEncontrada, tratarErros } = require('./middlewares/erros');
 
+// ---------- Middlewares ----------
 function semCache(req, res, next) {
   res.set('Cache-Control', 'no-store');
   next();
 }
 
+// ---------- Aplicação Express ----------
 function criarApp() {
   const app = express();
   app.disable('x-powered-by');

@@ -2,6 +2,7 @@ const { fuso } = require('../config');
 
 const pad = (n) => String(n).padStart(2, '0');
 
+// ---------- Fuso da instituição ----------
 const formatador = new Intl.DateTimeFormat('en-CA', {
   timeZone: fuso,
   year: 'numeric', month: '2-digit', day: '2-digit',
@@ -45,6 +46,7 @@ function instante(data, hora) {
   return t;
 }
 
+// ---------- Datas e horários ----------
 function isISODate(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const [a, m, d] = s.split('-').map(Number);

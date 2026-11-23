@@ -9,6 +9,7 @@ const F = require('./formatos');
 const R = config.regras;
 const naoEncontrada = () => erro('Reserva não encontrada.', 404);
 
+// ---------- Consulta base ----------
 const SELECT_RESERVAS = `
   SELECT r.*,
          rec.nome       AS "_recNome",
@@ -52,6 +53,7 @@ function filtrosComuns(conds, params, f) {
   if (D.isISODate(f.ate)) conds.push(`r.data <= $${params.push(f.ate)}`);
 }
 
+// ---------- Criar reserva ----------
 async function criarReserva(u, d = {}) {
   if (u.perfil === 'tecnico') {
     throw erro('Técnicos não fazem reservas. Se precisar de uma sala ou equipamento, peça ao gestor.', 403);
@@ -94,6 +96,7 @@ async function criarReserva(u, d = {}) {
   });
 }
 
+// ---------- Listar e consultar ----------
 const ATIVAS = ['confirmada', 'andamento', 'pendente'];
 const HISTORICO = ['concluida', 'cancelada', 'recusada', 'expirada'];
 
@@ -133,6 +136,7 @@ async function todasReservas(u, f = {}) {
   return lista;
 }
 
+// ---------- Cancelar, aprovar e recusar ----------
 async function cancelarReserva(u, id) {
   return db.transacao(async (c) => {
     const r = await travar(c, id);
@@ -169,6 +173,7 @@ async function decidirReserva(g, id, aprovar, motivo) {
   });
 }
 
+// ---------- Avisos ----------
 async function avisos(u) {
   const rows = await consultar(db, ['r."usuarioId" = $1', 'r."avisoPendente"'], [u.id], 'r."decididoEm" DESC NULLS LAST, r.id DESC');
   return rows.map((r) => F.reservaPublica(r, u));
@@ -183,6 +188,7 @@ async function marcarAvisosVistos(u, ids) {
   return { ok: true };
 }
 
+// ---------- Painel do gestor ----------
 async function estatisticas() {
   const agora = D.agoraLocal();
   const [deHoje, { rows: [rec] }, { rows: [outros] }] = await Promise.all([

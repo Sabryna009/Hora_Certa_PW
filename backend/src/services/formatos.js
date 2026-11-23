@@ -1,6 +1,7 @@
 const R = require('../config').regras;
 const D = require('../utils/datas');
 
+// ---------- Usuário ----------
 function usuarioPublico(u) {
   if (!u) return null;
   return {
@@ -18,6 +19,7 @@ function usuarioPublico(u) {
   };
 }
 
+// ---------- Reservas ----------
 const CAMPOS_RESERVA = [
   'id', 'codigo', 'recursoId', 'usuarioId', 'data', 'inicio', 'fim', 'finalidade', 'status',
   'canceladoPor', 'canceladoEm', 'decididoPor', 'decididoEm', 'motivoRecusa', 'avisoPendente',
@@ -66,6 +68,7 @@ function reservaPublica(row, u) {
   };
 }
 
+// ---------- Entrega e devolução ----------
 function etapaEntrega(r, agora = Date.now()) {
   const ini = inicioDe(r), fim = fimDe(r);
   if (r.devolucaoEm) return 'devolvido';
@@ -87,6 +90,7 @@ function reservaComEntrega(row, u) {
   };
 }
 
+// ---------- Chamados ----------
 function chamadoPublico(row) {
   return {
     id: row.id,
