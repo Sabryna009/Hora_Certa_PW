@@ -1,11 +1,6 @@
-/* =========================================================
-   Hora Certa — formato dos objetos devolvidos pela API
-   Os campos são os mesmos de js/mock-db.js (o "contrato" do front).
-   ========================================================= */
 const R = require('../config').regras;
 const D = require('../utils/datas');
 
-/** Dados do usuário que podem ir para o navegador (nunca o hash da senha). */
 function usuarioPublico(u) {
   if (!u) return null;
   return {
@@ -29,7 +24,6 @@ const CAMPOS_RESERVA = [
   'retiradaEm', 'retiradaPor', 'devolucaoEm', 'devolucaoPor', 'estadoDevolucao', 'obsEntrega', 'criadoEm'
 ];
 
-/** Só as colunas da tabela reservas (sem os campos auxiliares dos JOINs). */
 function reservaBase(row) {
   const r = {};
   for (const c of CAMPOS_RESERVA) r[c] = row[c] === undefined ? null : row[c];
@@ -39,10 +33,6 @@ function reservaBase(row) {
 const inicioDe = (r) => D.instante(r.data, r.inicio);
 const fimDe = (r) => D.instante(r.data, r.fim);
 
-/**
- * Situação calculada na hora (igual ao mock):
- * pendente | expirada | confirmada | andamento | concluida | cancelada | recusada
- */
 function situacao(r, agora = Date.now()) {
   if (r.status === 'cancelada') return 'cancelada';
   if (r.status === 'recusada') return 'recusada';
@@ -52,10 +42,6 @@ function situacao(r, agora = Date.now()) {
   return 'concluida';
 }
 
-/**
- * Reserva com os dados que a tela precisa, do ponto de vista de quem pede (u).
- * A linha precisa vir da consulta SELECT_RESERVAS (com os campos _rec* e _dono*).
- */
 function reservaPublica(row, u) {
   const gestor = u.perfil === 'gestor';
   const equipe = gestor || u.perfil === 'tecnico';
@@ -80,7 +66,6 @@ function reservaPublica(row, u) {
   };
 }
 
-/** Em que pé está a entrega de uma reserva aprovada (agenda do técnico). */
 function etapaEntrega(r, agora = Date.now()) {
   const ini = inicioDe(r), fim = fimDe(r);
   if (r.devolucaoEm) return 'devolvido';
@@ -92,7 +77,6 @@ function etapaEntrega(r, agora = Date.now()) {
 
 const liberadoEm = (r) => D.hhmm(Math.max(0, D.min(r.inicio) - R.ANTECEDENCIA_RETIRADA_MIN));
 
-/** Reserva + dados de entrega/devolução. */
 function reservaComEntrega(row, u) {
   return {
     ...reservaPublica(row, u),
@@ -103,7 +87,6 @@ function reservaComEntrega(row, u) {
   };
 }
 
-/** Chamado de manutenção (a linha vem de SELECT_CHAMADOS). */
 function chamadoPublico(row) {
   return {
     id: row.id,

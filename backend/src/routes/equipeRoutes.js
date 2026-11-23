@@ -1,5 +1,3 @@
-/* Rotas da equipe e do painel do gestor:
-   /api/atendimento/..., /api/chamados/... e /api/gestor/... (todas exigem login) */
 const { Router } = require('express');
 const atendimento = require('../controllers/atendimentoController');
 const chamados = require('../controllers/chamadosController');

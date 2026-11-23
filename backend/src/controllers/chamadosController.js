@@ -1,4 +1,3 @@
-/* Controller: chamados de manutenção (rotas /api/chamados/...). */
 const chamados = require('../services/chamadosService');
 const { param } = require('../utils/geral');
 

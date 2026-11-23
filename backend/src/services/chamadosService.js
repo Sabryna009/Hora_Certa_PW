@@ -1,8 +1,3 @@
-/* =========================================================
-   Hora Certa — chamados de manutenção (técnicos e gestores)
-   Abrir um chamado tira o recurso das reservas (status "manutencao")
-   até o conserto; ao concluir, o técnico pode liberar o recurso.
-   ========================================================= */
 const db = require('../db');
 const V = require('../validacoes');
 const D = require('../utils/datas');
@@ -13,7 +8,6 @@ const { chamadoPublico } = require('./formatos');
 const PRIORIDADES = ['baixa', 'media', 'alta'];
 const naoEncontrado = () => erro('Chamado não encontrado.', 404);
 
-/** Consulta base. $1 = agora (horário local) para contar as reservas futuras do recurso. */
 const SELECT_CHAMADOS = `
   SELECT c.*,
          rec.nome       AS "_recNome",
@@ -52,10 +46,6 @@ async function travar(c, id) {
   return ch || null;
 }
 
-/**
- * Cria o chamado dentro de uma transação já aberta (também usado na devolução com defeito).
- * campoDescricao: nome do campo do formulário que recebe o erro da descrição.
- */
 async function criar(c, u, d, campoDescricao = 'descricao') {
   const recursoId = idTexto(d.recursoId);
   const { rows: [rec] } = recursoId
@@ -72,17 +62,14 @@ async function criar(c, u, d, campoDescricao = 'descricao') {
      OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
     [id, `CH-${String(id).padStart(4, '0')}`, rec.id, texto(d.descricao), d.prioridade,
       d.origem || 'manual', d.reservaId || null, u.id]);
-  // Por padrão o recurso sai da lista de reservas até o conserto.
   if (d.bloquear !== false && rec.status === 'disponivel') {
     await c.query(`UPDATE recursos SET status = 'manutencao', "atualizadoEm" = now() WHERE id = $1`, [rec.id]);
   }
   return id;
 }
 
-/** POST /chamados — { recursoId, descricao, prioridade, bloquear } */
 async function abrirChamado(u, d = {}) {
   return db.transacao(async (c) => {
-    // origem e reservaId não vêm do cliente: chamado aberto pela tela é sempre "manual".
     const id = await criar(c, u, {
       recursoId: d.recursoId, descricao: d.descricao, prioridade: d.prioridade,
       bloquear: d.bloquear === undefined ? true : bool(d.bloquear), origem: 'manual', reservaId: null
@@ -91,11 +78,9 @@ async function abrirChamado(u, d = {}) {
   });
 }
 
-/** Lista com filtros ?status (aberto|andamento|concluido|abertos)&busca&prioridade */
 async function listarChamados(f = {}) {
   const params = [];
   const conds = [];
-  // $1 é o "agora" da consulta base, então os filtros começam em $2.
   if (f.status === 'abertos') conds.push(`c.status <> 'concluido'`);
   else if (f.status) conds.push(`c.status = $${params.push(f.status) + 1}`);
   if (f.prioridade) conds.push(`c.prioridade = $${params.push(f.prioridade) + 1}`);
@@ -118,7 +103,6 @@ async function obterChamado(id) {
   return ch;
 }
 
-/** Técnico começa o atendimento. */
 async function iniciarChamado(u, id) {
   return db.transacao(async (c) => {
     const ch = await travar(c, id);
@@ -130,7 +114,6 @@ async function iniciarChamado(u, id) {
   });
 }
 
-/** Conclui com a solução. Com "liberar", o recurso volta a aceitar reservas (se não houver outro chamado aberto). */
 async function concluirChamado(u, id, d = {}) {
   return db.transacao(async (c) => {
     const ch = await travar(c, id);

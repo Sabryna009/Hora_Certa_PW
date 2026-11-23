@@ -1,10 +1,8 @@
-/* Controller: usuários (rotas /api/usuarios/...). */
 const usuarios = require('../services/usuariosService');
 const { param, bool } = require('../utils/geral');
 
 const corpo = (req) => req.body || {};
 
-// ---------- Próprio usuário ----------
 async function meusDados(req, res) {
   res.json(usuarios.meusDados(req.usuario));
 }
@@ -27,7 +25,6 @@ async function cancelarSolicitacaoAcesso(req, res) {
   res.json(await usuarios.cancelarSolicitacaoAcesso(req.usuario));
 }
 
-// ---------- Gestor ----------
 async function listarSolicitacoesAcesso(req, res) {
   res.json(await usuarios.listarSolicitacoesAcesso());
 }

@@ -1,4 +1,3 @@
-/* Controller: reservas (rotas /api/reservas/... e /api/gestor/estatisticas). */
 const reservas = require('../services/reservasService');
 const { param } = require('../utils/geral');
 

@@ -1,4 +1,3 @@
-/* Controller: atendimento da equipe (agenda, retirada e devolução). */
 const atendimento = require('../services/atendimentoService');
 const { param } = require('../utils/geral');
 

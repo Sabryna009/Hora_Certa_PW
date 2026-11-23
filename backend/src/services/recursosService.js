@@ -1,6 +1,3 @@
-/* =========================================================
-   Hora Certa — recursos (salas e equipamentos): CRUD, agenda e disponibilidade
-   ========================================================= */
 const config = require('../config');
 const db = require('../db');
 const V = require('../validacoes');
@@ -22,7 +19,6 @@ async function buscarPorId(id, executor = db, travar = false) {
   return r || null;
 }
 
-/** Lista com filtros ?busca&categoria&status&incluirInativos (inativos só para gestor). */
 async function listarRecursos(u, f = {}) {
   const params = [];
   const conds = [];
@@ -39,14 +35,12 @@ async function listarRecursos(u, f = {}) {
   return lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
 }
 
-/** Um recurso. Inativos só aparecem para o gestor. */
 async function obterRecurso(u, id) {
   const r = await buscarPorId(id);
   if (!r || (r.status === 'inativo' && !ehGestor(u))) throw naoEncontrado();
   return r;
 }
 
-/** Valida os dados e confere se o patrimônio já existe em outro recurso. */
 async function validarRecurso(executor, d, ignorarId = null) {
   const { erros, dados } = V.recurso(d);
   const campo = Object.keys(erros)[0];
@@ -58,7 +52,6 @@ async function validarRecurso(executor, d, ignorarId = null) {
   return dados;
 }
 
-/** Cancela as reservas futuras (ativas ou pendentes) de um recurso que foi inativado. */
 async function cancelarFuturas(c, recursoId) {
   const { rowCount } = await c.query(
     `UPDATE reservas SET status = 'cancelada', "canceladoPor" = 'gestor', "canceladoEm" = now()
@@ -78,7 +71,6 @@ async function criarRecurso(d = {}) {
   });
 }
 
-/** Atualiza todos os campos. Se virar "inativo", cancela as reservas futuras. */
 async function atualizarRecurso(id, d = {}) {
   return db.transacao(async (c) => {
     const atual = await buscarPorId(id, c, true);
@@ -94,7 +86,6 @@ async function atualizarRecurso(id, d = {}) {
   });
 }
 
-/** Só muda o status (disponível, manutenção ou inativo). */
 async function alterarStatusRecurso(id, status) {
   return db.transacao(async (c) => {
     const atual = await buscarPorId(id, c, true);
@@ -107,7 +98,6 @@ async function alterarStatusRecurso(id, status) {
   });
 }
 
-/** Quantas reservas o recurso tem (usado antes de inativar/excluir). */
 async function resumoRecurso(id) {
   const r = await buscarPorId(id);
   if (!r) throw naoEncontrado();
@@ -119,7 +109,6 @@ async function resumoRecurso(id) {
   return res;
 }
 
-/** Exclui de vez. Só é possível se o recurso nunca teve reservas nem chamados. */
 async function excluirRecurso(id) {
   const r = await buscarPorId(id);
   if (!r) throw naoEncontrado();
@@ -136,7 +125,6 @@ async function excluirRecurso(id) {
   return { ok: true };
 }
 
-/** Reservas que ocupam o recurso entre duas datas (agenda da página do recurso). */
 async function ocupacao(u, id, de, ate) {
   const r = await obterRecurso(u, id);
   const fimPeriodo = ate || de;
@@ -159,7 +147,6 @@ async function ocupacao(u, id, de, ate) {
   }));
 }
 
-/** Para cada recurso: está livre no horário? Se não, a partir de quando fica livre? */
 async function disponibilidade({ data, inicio, fim } = {}) {
   if (!D.isISODate(data) || !D.isHora(inicio) || !D.isHora(fim)) throw erro('Informe a data e o horário.', 422);
   const fecha = R.HORA_FECHAMENTO * 60;

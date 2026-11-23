@@ -1,4 +1,3 @@
-/* Controller: recursos (rotas /api/recursos/...). */
 const recursos = require('../services/recursosService');
 const { param, paramBool } = require('../utils/geral');
 

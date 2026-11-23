@@ -1,9 +1,3 @@
-/* =========================================================
-   Hora Certa — reservas: criar, listar, cancelar, aprovar/recusar e avisos
-   Regra principal: o mesmo recurso não pode ter duas reservas (ativas ou
-   pendentes) com horários que se sobrepõem. O serviço confere antes de
-   gravar e o banco garante com a restrição EXCLUDE reservas_sem_conflito.
-   ========================================================= */
 const config = require('../config');
 const db = require('../db');
 const V = require('../validacoes');
@@ -15,7 +9,6 @@ const F = require('./formatos');
 const R = config.regras;
 const naoEncontrada = () => erro('Reserva não encontrada.', 404);
 
-/** Consulta base: reserva + recurso + quem pediu + quem retirou/devolveu. */
 const SELECT_RESERVAS = `
   SELECT r.*,
          rec.nome       AS "_recNome",
@@ -46,7 +39,6 @@ async function buscarUma(executor, id) {
   return row || null;
 }
 
-/** Trava a linha da reserva até o fim da transação (evita duas decisões ao mesmo tempo). */
 async function travar(c, id) {
   const valido = idNumero(id);
   if (!valido) return null;
@@ -54,22 +46,17 @@ async function travar(c, id) {
   return r || null;
 }
 
-/** Filtros usados nas listas: ?categoria&de&ate (e ?data para o gestor). */
 function filtrosComuns(conds, params, f) {
   if (f.categoria) conds.push(`rec.categoria = $${params.push(f.categoria)}`);
   if (D.isISODate(f.de)) conds.push(`r.data >= $${params.push(f.de)}`);
   if (D.isISODate(f.ate)) conds.push(`r.data <= $${params.push(f.ate)}`);
 }
 
-// ---------------------------------------------------------------------
-// Criar
-// ---------------------------------------------------------------------
 async function criarReserva(u, d = {}) {
   if (u.perfil === 'tecnico') {
     throw erro('Técnicos não fazem reservas. Se precisar de uma sala ou equipamento, peça ao gestor.', 403);
   }
   return db.transacao(async (c) => {
-    // FOR UPDATE: dois pedidos para o mesmo recurso esperam um pelo outro.
     const recursoId = idTexto(d.recursoId);
     const { rows: [rec] } = recursoId
       ? await c.query('SELECT id, nome, status FROM recursos WHERE id = $1 FOR UPDATE', [recursoId])
@@ -82,7 +69,6 @@ async function criarReserva(u, d = {}) {
     const mf = V.finalidade(d.finalidade);
     if (mf) throw erro(mf, 422, 'finalidade');
 
-    // REGRA DE NEGÓCIO PRINCIPAL: bloqueio de conflito de horário
     const { rows: [x] } = await c.query(
       `SELECT data, inicio, fim, status FROM reservas
         WHERE "recursoId" = $1 AND status IN ('ativa','pendente') AND data = $2
@@ -95,7 +81,6 @@ async function criarReserva(u, d = {}) {
         409, 'horario', { conflito: { inicio: x.inicio, fim: x.fim } });
     }
 
-    // Usuário comum: fica aguardando aprovação. Gestor: já sai aprovada.
     const precisaAprovar = R.EXIGIR_APROVACAO && u.perfil !== 'gestor';
     const { rows: [{ id }] } = await c.query(`SELECT nextval(pg_get_serial_sequence('reservas', 'id'))::int AS id`);
     const codigo = `R-${D.hojeISO().slice(0, 4)}-${String(id).padStart(4, '0')}`;
@@ -109,13 +94,9 @@ async function criarReserva(u, d = {}) {
   });
 }
 
-// ---------------------------------------------------------------------
-// Listar e consultar
-// ---------------------------------------------------------------------
 const ATIVAS = ['confirmada', 'andamento', 'pendente'];
 const HISTORICO = ['concluida', 'cancelada', 'recusada', 'expirada'];
 
-/** Reservas do próprio usuário: ?tipo=ativas|historico&categoria&de&ate&situacao */
 async function minhasReservas(u, f = {}) {
   const params = [u.id];
   const conds = ['r."usuarioId" = $1'];
@@ -129,14 +110,12 @@ async function minhasReservas(u, f = {}) {
   return lista;
 }
 
-/** Uma reserva: o dono ou um gestor podem ver. */
 async function obterReserva(u, id) {
   const r = await buscarUma(db, id);
   if (!r || (r.usuarioId !== u.id && u.perfil !== 'gestor')) throw naoEncontrada();
   return F.reservaPublica(r, u);
 }
 
-/** Todas as reservas (gestor): ?busca&data&categoria&de&ate&situacao&ordem */
 async function todasReservas(u, f = {}) {
   const params = [];
   const conds = [];
@@ -154,9 +133,6 @@ async function todasReservas(u, f = {}) {
   return lista;
 }
 
-// ---------------------------------------------------------------------
-// Cancelar, aprovar e recusar
-// ---------------------------------------------------------------------
 async function cancelarReserva(u, id) {
   return db.transacao(async (c) => {
     const r = await travar(c, id);
@@ -173,7 +149,6 @@ async function cancelarReserva(u, id) {
   });
 }
 
-/** Gestor aprova (vira "ativa") ou recusa (com motivo) um pedido pendente. */
 async function decidirReserva(g, id, aprovar, motivo) {
   return db.transacao(async (c) => {
     const r = await travar(c, id);
@@ -194,9 +169,6 @@ async function decidirReserva(g, id, aprovar, motivo) {
   });
 }
 
-// ---------------------------------------------------------------------
-// Avisos de aprovação/recusa
-// ---------------------------------------------------------------------
 async function avisos(u) {
   const rows = await consultar(db, ['r."usuarioId" = $1', 'r."avisoPendente"'], [u.id], 'r."decididoEm" DESC NULLS LAST, r.id DESC');
   return rows.map((r) => F.reservaPublica(r, u));
@@ -211,9 +183,6 @@ async function marcarAvisosVistos(u, ids) {
   return { ok: true };
 }
 
-// ---------------------------------------------------------------------
-// Painel do gestor
-// ---------------------------------------------------------------------
 async function estatisticas() {
   const agora = D.agoraLocal();
   const [deHoje, { rows: [rec] }, { rows: [outros] }] = await Promise.all([

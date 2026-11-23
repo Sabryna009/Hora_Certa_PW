@@ -1,4 +1,3 @@
-/* Rotas públicas de autenticação: /api/auth/... */
 const { Router } = require('express');
 const c = require('../controllers/authController');
 

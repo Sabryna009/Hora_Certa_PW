@@ -1,7 +1,3 @@
-/* =========================================================
-   Hora Certa — atendimento: entrega (retirada) e devolução de chaves e
-   equipamentos das reservas aprovadas (técnicos e gestores)
-   ========================================================= */
 const db = require('../db');
 const V = require('../validacoes');
 const D = require('../utils/datas');
@@ -13,7 +9,6 @@ const chamados = require('./chamadosService');
 
 const naoEncontrada = () => erro('Reserva não encontrada.', 404);
 
-/** Reservas aprovadas de um dia + devoluções atrasadas de outros dias. */
 async function agendaAtendimento(u, data) {
   if (!D.isISODate(data)) throw erro('Data inválida.', 422);
   const agora = D.agoraLocal();
@@ -31,7 +26,6 @@ async function agendaAtendimento(u, data) {
   };
 }
 
-/** Registra a entrega da chave/equipamento (liberada 1 h antes do início). */
 async function registrarRetirada(u, id, obs) {
   return db.transacao(async (c) => {
     const r = await reservas.travar(c, id);
@@ -54,11 +48,6 @@ async function registrarRetirada(u, id, obs) {
   });
 }
 
-/**
- * Registra a devolução. Com estado "defeito", abre um chamado de manutenção
- * na mesma transação e o recurso sai das reservas até o conserto.
- * Corpo: { estado: 'ok'|'defeito', defeito, prioridade, obs }
- */
 async function registrarDevolucao(u, id, d = {}) {
   return db.transacao(async (c) => {
     const r = await reservas.travar(c, id);
@@ -89,7 +78,6 @@ async function registrarDevolucao(u, id, d = {}) {
   });
 }
 
-/** Números do topo da agenda do técnico. */
 async function estatisticasEquipe() {
   const agora = D.agoraLocal();
   const [hoje, { rows: [n] }] = await Promise.all([
