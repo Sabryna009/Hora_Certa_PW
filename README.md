@@ -8,6 +8,7 @@ O ponto central do sistema é o **bloqueio de conflito**: o mesmo recurso nunca 
 
 ## Sumário
 
+- [Documentação](#documentação)
 - [Tecnologias](#tecnologias)
 - [Equipe](#equipe)
 - [Como rodar](#como-rodar)
@@ -20,14 +21,23 @@ O ponto central do sistema é o **bloqueio de conflito**: o mesmo recurso nunca 
 - [Trabalhando em grupo (Git)](#trabalhando-em-grupo-git)
 - [Limitações conhecidas](#limitações-conhecidas)
 
+## Documentação
+
+| Arquivo | Para quem | O que tem |
+|---|---|---|
+| `README.md` (este) | Todo mundo | Visão geral, como rodar, regras do sistema e testes |
+| [`backend/README.md`](backend/README.md) | Quem mexe no servidor | Como o back-end funciona por dentro, variáveis do `.env` e configuração do e-mail |
+| [`backend/API.md`](backend/API.md) | Relatório e integração | Especificação de todas as rotas da API (método, URL, payload, resposta e erros) |
+| [`db/schema.sql`](db/schema.sql) | Quem mexe no banco | Tabelas, chaves e regras do PostgreSQL |
+
 ## Tecnologias
 
 | Parte | Tecnologias |
 |---|---|
 | Front-end | HTML5 semântico, CSS3 e JavaScript puro (ES6+), sem frameworks, como pede a proposta. Requisições com **Fetch API**. |
-| Back-end | **Node.js** (20 ou mais novo) com **Express 5**, `pg` (PostgreSQL), `jsonwebtoken` (JWT), `bcryptjs`, `cors` e `dotenv` |
+| Back-end | **Node.js** (20 ou mais novo) com **Express 5**, `pg` (PostgreSQL), `jsonwebtoken` (JWT), `bcryptjs`, `nodemailer` (e-mail), `cors` e `dotenv` |
 | Banco de dados | **PostgreSQL 18** hospedado no **Neon** |
-| Testes | `node:test` (testes da API) e `db/demo-testes.js` (regras do banco) |
+| Testes | `node:test` (testes da API, com um servidor de e-mail local `smtp-server`) e `db/demo-testes.js` (regras do banco) |
 
 ## Equipe
 
@@ -58,7 +68,12 @@ O site funciona de dois jeitos:
    - `JWT_SECRET`: um texto aleatório grande. Para gerar um, rode
      `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 
-   O `.env` tem senha do banco e **nunca** vai para o GitHub (está no `.gitignore`).
+   - `SMTP_...` e `EMAIL_REMETENTE` (opcional): a conta de e-mail que envia o link de "Esqueci minha senha" para o
+     e-mail institucional cadastrado. O passo a passo com o Gmail está em
+     [`backend/README.md`](backend/README.md#envio-de-e-mail-esqueci-minha-senha); para conferir, rode
+     `npm run email:teste -- seu.nome@ufam.edu.br` dentro de `backend/`. Sem isso, o link aparece na tela e no terminal.
+
+   O `.env` tem senhas e **nunca** vai para o GitHub (está no `.gitignore`).
 3. Instale e inicie o servidor:
 
    ```bash
@@ -141,7 +156,7 @@ são garantidas pelo próprio banco.
 - Páginas internas exigem login. Quem não está logado volta para o login e, depois de entrar, retorna à página que tentou abrir.
 - Páginas de gestor só abrem para gestores; páginas de atendimento abrem para técnicos e gestores.
 - A entrada do gestor (`gestor-login.html`) recusa contas que não sejam de gestor, sem criar sessão.
-- Recuperação de senha com link de uso único que vale 30 minutos. A mensagem é a mesma exista ou não a conta, para não revelar quem está cadastrado.
+- Recuperação de senha: o sistema envia um link de uso único que vale 30 minutos para o e-mail institucional cadastrado na conta (só para endereços `@ufam.edu.br`). A mensagem na tela é a mesma exista ou não a conta, para não revelar quem está cadastrado, e um novo e-mail para a mesma conta só sai depois de 1 minuto. No modo demonstração (ou sem e-mail configurado), o link aparece na própria tela.
 - Foto de perfil: JPG, PNG ou WEBP de até 5 MB. A imagem é recortada em quadrado e reduzida antes de salvar.
 - Perfis: **comum**, **técnico** e **gestor**. Técnicos administrativos podem pedir acesso de técnico; docentes e técnicos podem pedir acesso de gestor. Só um gestor aprova (em *Usuários e acessos* ou no painel). Discente é sempre usuário comum.
 - O gestor também pode mudar o perfil de qualquer usuário, menos o próprio.
@@ -212,10 +227,14 @@ Hora_Certa_PW/
 │   ├── ui.js                  Logo, menu, modais, avisos, erros de formulário
 │   └── pages/*.js             Um arquivo por página
 ├── backend/                   Servidor Node.js + Express (veja backend/README.md)
+│   ├── package.json           Dependências e comandos (npm start, npm test, npm run email:teste)
+│   ├── README.md              Documentação técnica do servidor
 │   ├── API.md                 Especificação completa das rotas
 │   ├── src/                   routes → middlewares → controllers → services → banco
+│   ├── scripts/               testar-email.js (teste de envio de e-mail)
 │   └── testes/                Testes automáticos da API
 ├── db/
+│   ├── package.json           Dependências do teste do banco
 │   ├── schema.sql             Criação das tabelas e regras do banco
 │   └── demo-testes.js         Demonstração das regras do banco (12 testes)
 ├── .env.example               Modelo do .env (copie para .env e preencha)
@@ -270,7 +289,8 @@ embaixo do campo certo.
 ## Testes
 
 **Testes automáticos da API** (16 cenários que passam por todas as rotas). Eles criam um schema temporário no banco e o
-apagam no final, então não mexem nos dados reais:
+apagam no final, então não mexem nos dados reais, e recebem o e-mail de nova senha num servidor de e-mail local, sem
+enviar nada de verdade:
 
 ```bash
 cd backend
@@ -283,6 +303,14 @@ npm test
 cd db
 npm install
 node demo-testes.js
+```
+
+**Envio de e-mail** (com o SMTP preenchido no `.env`): manda um e-mail de teste para o seu endereço institucional e,
+se algo falhar, diz o que corrigir:
+
+```bash
+cd backend
+npm run email:teste -- seu.nome@ufam.edu.br
 ```
 
 **Teste pelo site:** com o servidor rodando, siga o fluxo completo: criar conta, reservar, tentar reservar o mesmo
@@ -313,8 +341,8 @@ Depois abra o Pull Request para a `main` no GitHub. Use mensagens curtas que dig
 
 ## Limitações conhecidas
 
-- **Sem envio de e-mail:** o link de recuperação de senha aparece na própria tela e no terminal do servidor. Em
-  produção seria preciso um serviço de e-mail.
+- **Link do e-mail:** aponta para `APP_URL` (padrão `http://localhost:3000`), então só abre no computador que roda o
+  servidor. Para abrir em outro aparelho da mesma rede, use o IP da máquina em `APP_URL`.
 - **Fuso horário:** o servidor calcula "agora" no horário de Manaus (`FUSO_HORARIO` no `.env`); o site usa o relógio
   do computador. Os dois só diferem se o sistema for usado de outro fuso.
 - **Validade do login:** o token vale até 7 dias no servidor, mesmo quando "Manter conectado" não está marcado (o site
