@@ -125,8 +125,8 @@ UPDATE usuarios SET perfil = 'gestor' WHERE email = 'nome.sobrenome@ufam.edu.br'
 ### Dados de exemplo (modo demonstração)
 
 O modo demonstração já vem com:
-- **Bloco A — salas de aula:** 103 a 113, 203 a 213 e 303 a 313 (o primeiro número é o andar). 40 lugares; as salas 111, 112 e 113 de cada andar têm 60. A **Sala 108** está em manutenção.
-- **Bloco D — laboratórios:** 107 a 113, 207 a 213 e 307 a 313, cada um com seu tipo (Informática, Física, Química, Eletrônica, Redes ou Biologia).
+- **Bloco A (salas de aula):** 103 a 113, 203 a 213 e 303 a 313 (o primeiro número é o andar). 40 lugares; as salas 111, 112 e 113 de cada andar têm 60. A **Sala 108** está em manutenção.
+- **Bloco D (laboratórios):** 107 a 113, 207 a 213 e 307 a 313, cada um com seu tipo (Informática, Física, Química, Eletrônica, Redes ou Biologia).
 - **Projetores**, cada um guardado numa sala: Epson 01 (Sala 104 · Bloco A), BenQ 02 (Sala 204 · Bloco A), Epson 03 (Sala 306 · Bloco A), BenQ 04 (Laboratório 208 · Bloco D, em manutenção) e Epson 05 (Laboratório 310 · Bloco D).
 - **Notebooks:** Dell 01 e Lenovo 02, na Secretaria acadêmica.
 - **Aulas já marcadas pelo gestor** na semana, em cerca de 1 a cada 3 salas, para aparecerem salas livres e ocupadas.
