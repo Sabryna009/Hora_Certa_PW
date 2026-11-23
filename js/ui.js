@@ -1,13 +1,7 @@
-/* =========================================================
-   Hora Certa — interface compartilhada
-   Logo, ícones, menu lateral, avisos (toast), modais, erros de
-   formulário, selos de status e paginação.
-   ========================================================= */
 (function () {
   'use strict';
   const cfg = HC.config, U = HC.utils, esc = U.esc;
 
-  // ---------------- Ícones (SVG de traço) ----------------
   const ICONES = {
     home: '<path d="M4 11l8-7 8 7v9H4z"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
@@ -41,8 +35,6 @@
     return `<svg class="icon" width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${traco}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES[nome] || ''}</svg>`;
   }
 
-  // ---------------- Logo Hora Certa ----------------
-  /** Símbolo: relógio hexagonal com ponteiros em 10:10 formando um ✓. */
   function logoSimbolo(tam = 40, claro = false) {
     const hex = claro ? '#0B7356' : '#19B98A';
     const traco = claro ? '#0E1311' : '#FFFFFF';
@@ -58,7 +50,6 @@
     return `${logoSimbolo(tam, claro)}<span class="logo-words"><span class="logo-text" style="font-size:${Math.round(tam * 0.55)}px">HORA <span>CERTA</span></span>` +
       `${sub ? '<span class="logo-sub">ICET · UFAM</span>' : ''}</span>`;
   }
-  /** Preenche todo elemento com data-logo="escuro|claro" (data-tam, data-sub="nao"). */
   function renderizarLogos() {
     U.qsa('[data-logo]').forEach((el) => {
       el.classList.add('logo');
@@ -67,7 +58,6 @@
     });
   }
 
-  // ---------------- Avisos rápidos (toast) e mensagens entre páginas ----------------
   function toast(mensagem, tipo = 'sucesso') {
     let box = U.qs('.toasts');
     if (!box) {
@@ -87,7 +77,6 @@
     box.appendChild(el);
     setTimeout(fechar, tipo === 'erro' ? 8000 : 5000);
   }
-  /** Guarda uma mensagem para mostrar na próxima página. */
   function flash(mensagem, tipo = 'sucesso') {
     sessionStorage.setItem('hc_flash', JSON.stringify({ mensagem, tipo }));
   }
@@ -95,13 +84,11 @@
     const f = sessionStorage.getItem('hc_flash');
     if (!f) return;
     sessionStorage.removeItem('hc_flash');
-    try { const { mensagem, tipo } = JSON.parse(f); toast(mensagem, tipo); } catch (e) { /* ignora */ }
+    try { const { mensagem, tipo } = JSON.parse(f); toast(mensagem, tipo); } catch (e) {  }
   }
 
-  // ---------------- Caixas de alerta dentro da página ----------------
   const CLASSE_ALERTA = { erro: 'alert-error', sucesso: 'alert-success', aviso: 'alert-warning', info: 'alert-info' };
   const ICONE_ALERTA = { erro: 'error', sucesso: 'check', aviso: 'alert', info: 'info' };
-  /** Mostra (ou limpa, se tipo = null) uma caixa de alerta. mensagem é texto; use opcoes.html para HTML seguro. */
   function alerta(alvo, tipo, mensagem = '', opcoes = {}) {
     const el = typeof alvo === 'string' ? U.qs(alvo) : alvo;
     if (!el) return;
@@ -112,7 +99,6 @@
     if (opcoes.rolar) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  // ---------------- Erros de campo ----------------
   function setErro(input, mensagem) {
     if (!input) return;
     limparErro(input);
@@ -147,7 +133,6 @@
     U.qsa('.is-invalid, [aria-invalid]', form).forEach(limparErro);
     U.qsa('.field-error', form).forEach((p) => p.remove());
   }
-  /** Mostra ou limpa o erro; devolve true se o campo está válido. */
   function validarCampo(input, mensagem) {
     if (mensagem) setErro(input, mensagem); else limparErro(input);
     return !mensagem;
@@ -160,7 +145,6 @@
     botao.setAttribute('aria-busy', ligado ? 'true' : 'false');
   }
 
-  // ---------------- Senha: mostrar/ocultar e lista de requisitos ----------------
   function iniciarMostrarSenha(raiz = document) {
     U.qsa('[data-toggle-senha]', raiz).forEach((btn) => {
       if (btn.dataset.pronto) return;
@@ -192,12 +176,6 @@
     at();
   }
 
-  // ---------------- Modal acessível ----------------
-  /**
-   * abrirModal({ titulo, corpo (HTML), botoes: [{texto, valor, classe, submit, foco}] })
-   * Devolve uma Promise com { valor, dados } (dados = campos do formulário do modal).
-   * Fechar no X, no fundo ou com Esc devolve valor null.
-   */
   function abrirModal({ titulo, corpo = '', botoes = [], largura = 500 }) {
     return new Promise((resolve) => {
       const anterior = document.activeElement;
@@ -265,7 +243,6 @@
       <div><dt>Data</dt><dd>${esc(U.diaRelativo(r.data))}, ${esc(U.dataCurta(r.data))}</dd></div>
       <div><dt>Horário</dt><dd>${esc(r.inicio)} – ${esc(r.fim)}</dd></div></dl>`;
   }
-  /** Modal padrão para cancelar uma reserva. Devolve true se confirmou. */
   function confirmarCancelamento(r, { comoGestor = false } = {}) {
     return confirmar({
       titulo: 'Cancelar esta reserva?',
@@ -277,10 +254,6 @@
     });
   }
 
-  /**
-   * Pede ao gestor o motivo da recusa. Devolve o texto do motivo ou null (desistiu).
-   * Se o motivo não for válido, reabre o modal mostrando o erro.
-   */
   const MOTIVOS_RECUSA = [
     'O recurso será usado em uma atividade do instituto nesse horário.',
     'O recurso estará em manutenção nessa data.',
@@ -318,7 +291,6 @@
     return motivo;
   }
 
-  // ---------------- Selos e etiquetas ----------------
   function badgeSituacao(r, visao = 'usuario') {
     const mapa = {
       pendente: ['badge-warn', 'Aguardando aprovação'],
@@ -334,7 +306,6 @@
     if (r.situacao === 'confirmada' && r.data === U.hojeISO()) { classe = 'badge-info'; texto = 'Começa ' + U.tempoAte(U.dt(r.data, r.inicio)); }
     return `<span class="badge ${classe}">${esc(texto)}</span>`;
   }
-  /** Etapa de entrega de uma reserva aprovada (tela do técnico). */
   function badgeEtapa(etapa) {
     const mapa = {
       agendado: ['badge-off', 'Agendado'], retirar: ['badge-info', 'Aguardando retirada'], em_uso: ['badge-ok', 'Em uso'],
@@ -358,13 +329,11 @@
     const c = p === 'gestor' ? 'badge-ok' : p === 'tecnico' ? 'badge-info' : 'badge-off';
     return `<span class="badge ${c}">${PERFIS[p] || p}</span>`;
   }
-  /** "18/11 às 14:05" a partir de uma data ISO completa. */
   function quando(iso) {
     if (!iso) return '';
     const d = new Date(iso);
     return `${U.pad(d.getDate())}/${U.pad(d.getMonth() + 1)} às ${U.pad(d.getHours())}:${U.pad(d.getMinutes())}`;
   }
-  /** "há 5 min", "há 3 h", "há 2 dias". */
   function haQuanto(iso) {
     if (!iso) return '';
     const min = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
@@ -383,7 +352,6 @@
   }
   function tagCategoria(c) { return `<span class="tag">${esc(U.CATEGORIAS[c] || c)}</span>`; }
 
-  // ---------------- Horários (selects de 30 em 30 min) ----------------
   function preencherHorarios(select, deMin, ateMin, selecionado) {
     let html = '';
     for (let m = deMin; m <= ateMin; m += cfg.PASSO_MIN) {
@@ -394,7 +362,6 @@
     if (selecionado && select.value !== selecionado) select.value = U.hhmm(deMin);
   }
 
-  // ---------------- Paginação ----------------
   function paginar(lista, pagina, porPagina = cfg.ITENS_POR_PAGINA) {
     const paginas = Math.max(1, Math.ceil(lista.length / porPagina));
     const p = Math.min(Math.max(1, pagina || 1), paginas);
@@ -420,7 +387,6 @@
     };
   }
 
-  // ---------------- Estados vazios e carregando ----------------
   function vazio(titulo, texto = '', acaoHTML = '') {
     return `<div class="empty">${icone('search', 36, 1.6)}<strong>${esc(titulo)}</strong>${texto ? `<p>${esc(texto)}</p>` : ''}${acaoHTML}</div>`;
   }
@@ -431,13 +397,10 @@
     return `<div class="alert alert-error" role="alert">${icone('error', 22)}<div><strong>Não foi possível carregar.</strong><span>${esc(e && e.message ? e.message : 'Tente novamente.')}</span></div></div>`;
   }
 
-  // ---------------- Avatar (foto ou iniciais) ----------------
-  /** Conteúdo de um .avatar: a foto da pessoa, se tiver, ou as iniciais do nome. */
   function avatarConteudo(usuario) {
     if (usuario && usuario.foto) return `<img src="${esc(usuario.foto)}" alt="">`;
     return esc(U.iniciais(usuario ? usuario.nome : ''));
   }
-  /** Atualiza todos os avatares da página (menu, barra do celular e perfil). */
   function atualizarAvatares(usuario) {
     U.qsa('.sidebar .avatar, .topbar .avatar, #avatar').forEach((a) => {
       a.innerHTML = avatarConteudo(usuario);
@@ -445,14 +408,6 @@
     });
   }
 
-  // ---------------- Layout das páginas internas ----------------
-  /**
-   * Monta o menu lateral (computador), a barra de cima e a de baixo (celular).
-   * Cada perfil vê grupos diferentes:
-   *  - usuário comum: RESERVAS
-   *  - técnico: ATENDIMENTO + RESERVAS
-   *  - gestor: GESTÃO + ATENDIMENTO + RESERVAS
-   */
   function montarLayout(usuario) {
     const app = U.qs('.app');
     const ativo = app.dataset.menu;
@@ -515,7 +470,6 @@
         <a href="perfil.html" class="avatar${usuario.foto ? ' has-photo' : ''}" aria-label="Meu perfil">${avatarConteudo(usuario)}</a>
       </div>`;
 
-    // Barra de baixo (celular): os atalhos mais usados de cada perfil. O resto fica no menu (☰).
     let inferior;
     if (gestor) {
       inferior = [['painel', 'Painel', 'gestor-painel.html', 'dashboard'], ['aprovacoes', 'Aprovações', 'gestor-aprovacoes.html', 'check'],
@@ -541,9 +495,9 @@
     iniciarMenuCelular();
     iniciarPagina();
     if (equipe) atualizarContadores();
+    HC.auth.sincronizar();
   }
 
-  /** No celular, o botão ☰ abre o menu lateral por cima da tela. */
   function iniciarMenuCelular() {
     const botao = U.qs('[data-abrir-menu]');
     const lateral = U.qs('#menu-lateral');
@@ -570,7 +524,6 @@
     lateral.querySelector('[data-fechar-menu]').addEventListener('click', fechar);
   }
 
-  /** Números no menu: aprovações pendentes (gestor), devoluções atrasadas e chamados abertos (equipe). */
   function atualizarContadores() {
     const u = HC.auth.usuario();
     if (!u) return;
@@ -585,12 +538,12 @@
     HC.api.estatisticasEquipe().then((e) => {
       colocar('tecnico-agenda.html', e.atrasados, true);
       colocar('tecnico-manutencao.html', e.chamadosAbertos);
-    }).catch(() => { /* o contador é só um extra */ });
+    }).catch(() => {  });
     if (u.perfil === 'gestor') {
       HC.api.estatisticas().then((e) => {
         colocar('gestor-aprovacoes.html', e.pendentes);
         colocar('gestor-usuarios.html', e.solicitacoesAcesso);
-      }).catch(() => { /* idem */ });
+      }).catch(() => {  });
     }
   }
 
