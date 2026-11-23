@@ -1,18 +1,9 @@
-/* =========================================================
-   Hora Certa — middlewares de autenticação e permissão
-   O front envia "Authorization: Bearer <token>" em todas as chamadas.
-   ========================================================= */
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 const db = require('../db');
 const { erro } = require('../erros');
 const { idTexto } = require('../utils/geral');
 
-/**
- * Confere o token e carrega o usuário do banco em req.usuario.
- * Buscar no banco a cada chamada garante que o perfil está atualizado
- * (ex.: o gestor acabou de mudar o acesso da pessoa).
- */
 async function autenticar(req, res, next) {
   const [tipo, token] = String(req.get('authorization') || '').split(' ');
   if (tipo !== 'Bearer' || !token) throw erro('Faça login para continuar.', 401);
@@ -29,7 +20,6 @@ async function autenticar(req, res, next) {
   next();
 }
 
-/** Só deixa passar os perfis informados. Ex.: exigirPerfil('gestor') */
 function exigirPerfil(...perfis) {
   const mensagem = perfis.length === 1 && perfis[0] === 'gestor'
     ? 'Acesso permitido apenas para gestores.'

@@ -1,10 +1,3 @@
-/* =========================================================
-   Hora Certa — validações do servidor
-   Mesmas regras e mensagens de js/validators.js (o servidor nunca
-   confia só na validação do navegador). Cada função devolve '' quando
-   está tudo certo ou a mensagem de erro.
-   Também barra os sinais < e >, que o banco recusa (CHECK ... !~ '[<>]').
-   ========================================================= */
 const R = require('./config').regras;
 const D = require('./utils/datas');
 const { texto } = require('./utils/geral');
@@ -59,7 +52,6 @@ function senha(v) {
   return faltam.length ? `A senha precisa ter: ${faltam.join(', ')}.` : '';
 }
 
-/** Texto livre com tamanho mínimo/máximo e sem < >. */
 function textoLivre(v, minimo, maximo, msgCurto, msgLongo) {
   const s = texto(v);
   if (s.length < minimo) return msgCurto;
@@ -79,10 +71,6 @@ const solucaoChamado = (v) => textoLivre(v, 5, 300,
 const observacao = (v) => textoLivre(v, 0, R.OBS_MAX,
   '', `A observação pode ter no máximo ${R.OBS_MAX} caracteres.`);
 
-/**
- * Regras de data e horário da reserva (igual a HC.validators.reserva).
- * Devolve null quando está tudo certo ou { campo, mensagem }.
- */
 function reserva({ data, inicio, fim } = {}) {
   const abre = R.HORA_ABERTURA * 60, fecha = R.HORA_FECHAMENTO * 60;
   if (!D.isISODate(data)) return { campo: 'data', mensagem: 'Escolha a data.' };
@@ -112,10 +100,6 @@ function reserva({ data, inicio, fim } = {}) {
   return null;
 }
 
-/**
- * Valida e normaliza um recurso (sala ou equipamento), igual a HC.validators.recurso.
- * Devolve { erros: { campo: mensagem }, dados }.
- */
 function recurso(d = {}) {
   const erros = {};
   const dados = {
@@ -147,10 +131,6 @@ function recurso(d = {}) {
   return { erros, dados };
 }
 
-/**
- * Recebe pares [campo, mensagem] e lança 422 no primeiro que falhou.
- * Ex.: verificar([['nome', nome(x)], ['email', email(y)]])
- */
 function verificar(pares) {
   const falha = pares.find(([, msg]) => msg);
   if (falha) throw erro(falha[1], 422, falha[0]);

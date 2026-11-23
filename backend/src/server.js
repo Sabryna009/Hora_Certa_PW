@@ -1,7 +1,3 @@
-/* =========================================================
-   Hora Certa — inicia o servidor
-   Uso: npm start   (dentro da pasta backend/)
-   ========================================================= */
 const config = require('./config');
 const db = require('./db');
 const { criarApp } = require('./app');
