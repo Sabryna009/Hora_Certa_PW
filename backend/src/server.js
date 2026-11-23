@@ -22,7 +22,7 @@ function informarEmail() {
 
 // ---------- Inicialização do servidor ----------
 async function iniciar() {
-  console.log('Hora Certa — iniciando a API...');
+  console.log('Hora Certa: iniciando a API...');
   try {
     const info = await db.verificarConexao();
     console.log(`Banco conectado: ${info.banco} (schema ${info.schema})`);

@@ -1,4 +1,4 @@
-# Hora Certa — Back-end (Node.js + Express + PostgreSQL)
+# Hora Certa: back-end (Node.js + Express + PostgreSQL)
 
 API REST do sistema de reservas do ICET/UFAM. O mesmo servidor também entrega o site, então basta um comando para
 usar o sistema com o banco de verdade.
@@ -200,7 +200,7 @@ requisição → routes (URL) → middlewares (login, perfil) → controller →
 
 | Variável | Obrigatória | Padrão | Para que serve |
 |---|---|---|---|
-| `DATABASE_URL` | sim | — | conexão com o PostgreSQL (Neon) |
+| `DATABASE_URL` | sim | - | conexão com o PostgreSQL (Neon) |
 | `JWT_SECRET` | sim em produção | aleatório a cada início | assina os tokens de login |
 | `PORT` | não | `3000` | porta do servidor |
 | `FUSO_HORARIO` | não | `America/Manaus` | fuso usado em "agora" e "hoje" |
@@ -209,7 +209,7 @@ requisição → routes (URL) → middlewares (login, perfil) → controller →
 | `SMTP_HOST` | para enviar e-mail | vazio (sem envio) | servidor SMTP, ex.: `smtp.gmail.com` |
 | `SMTP_PORT` | não | `587` | porta do SMTP (Gmail: `465`) |
 | `SMTP_SECURE` | não | `true` se a porta for 465 | conexão já criptografada (SSL/TLS) |
-| `SMTP_USER` / `SMTP_PASS` | se o provedor pedir | — | login do SMTP (no Gmail, a senha de app) |
+| `SMTP_USER` / `SMTP_PASS` | se o provedor pedir | - | login do SMTP (no Gmail, a senha de app) |
 | `EMAIL_REMETENTE` | não | `Hora Certa <SMTP_USER>` | nome e e-mail que aparecem como remetente |
 | `MOSTRAR_LINK_RECUPERACAO` | não | `true` só sem e-mail e fora de produção | devolve o link de nova senha na resposta |
 | `CORS_ORIGENS` | não | qualquer origem | origens aceitas, separadas por vírgula |

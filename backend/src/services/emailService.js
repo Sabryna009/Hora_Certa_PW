@@ -120,7 +120,7 @@ function saudacao(nome) {
 
 function mensagemRecuperacao({ nome, link, minutos }) {
   const ola = saudacao(nome);
-  const assunto = 'Hora Certa — crie uma nova senha';
+  const assunto = 'Hora Certa: crie uma nova senha';
   const texto = [
     ola,
     '',
@@ -150,7 +150,7 @@ function mensagemRecuperacao({ nome, link, minutos }) {
 }
 
 function mensagemTeste() {
-  const assunto = 'Hora Certa — teste de envio de e-mail';
+  const assunto = 'Hora Certa: teste de envio de e-mail';
   const texto = [
     'Olá!',
     '',

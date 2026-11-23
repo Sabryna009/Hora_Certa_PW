@@ -5,7 +5,7 @@ const correio = require('../src/services/emailService');
 // ---------- Teste de envio de e-mail ----------
 async function principal() {
   const para = String(process.argv[2] || '').trim().toLowerCase();
-  console.log('Hora Certa — teste de envio de e-mail\n');
+  console.log('Hora Certa: teste de envio de e-mail\n');
 
   if (!config.email.configurado) {
     console.log('O envio de e-mail não está configurado: preencha SMTP_HOST, SMTP_USER, SMTP_PASS e EMAIL_REMETENTE no .env.');

@@ -552,7 +552,7 @@ test('recuperação de senha: e-mail com o link, validação e troca', async () 
   const msg = await esperarEmail(antes + 1);
   assert.deepEqual(msg.para, ['bruno.lima@ufam.edu.br'], 'só a conta que existe recebe e-mail');
   assert.equal(msg.de, 'nao-responda@horacerta.test');
-  assert.match(cabecalhoDoEmail(msg.bruto, 'Subject'), /Hora Certa — crie uma nova senha/);
+  assert.match(cabecalhoDoEmail(msg.bruto, 'Subject'), /Hora Certa: crie uma nova senha/);
   const corpo = corpoDoEmail(msg.bruto);
   assert.match(corpo, /Olá, Bruno!/);
   assert.match(corpo, /vale por 30 minutos/);

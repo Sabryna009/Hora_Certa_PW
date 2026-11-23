@@ -1,11 +1,11 @@
-# Hora Certa — Especificação da API REST
+# Hora Certa: especificação da API REST
 
 API do sistema de reserva de salas e equipamentos do ICET/UFAM.
 Feita em **Node.js + Express 5**, com banco **PostgreSQL** (Neon) e autenticação por **JWT**.
 
 - **URL base:** `http://localhost:3000/api`
 - **Formato:** JSON (UTF-8). Requisições com corpo enviam `Content-Type: application/json`.
-- **Total:** 47 rotas — 42 usadas pelo front-end (`js/api.js`) e 5 extras (marcadas com *extra*).
+- **Total:** 47 rotas: 42 usadas pelo front-end (`js/api.js`) e 5 extras (marcadas com *extra*).
 
 ---
 
@@ -285,7 +285,7 @@ Os campos da segunda parte são **calculados na hora**, conforme quem pediu:
 
 ### 4.1 Saúde
 
-#### `GET /saude` — *extra* · Público
+#### `GET /saude` · *extra* · Público
 
 Confere se a API e o banco estão no ar.
 
@@ -311,7 +311,7 @@ Confere se a API e o banco estão no ar.
 ```
 **Erros**
 - `400` "Informe e-mail e senha."
-- `401` "E-mail ou senha incorretos." — a mesma mensagem para e-mail inexistente e senha errada. Da 3ª tentativa
+- `401` "E-mail ou senha incorretos.", com a mesma mensagem para e-mail inexistente e senha errada. Da 3ª tentativa
   errada em diante, acrescenta "Restam N tentativa(s) antes do bloqueio."
 - `429` "Acesso bloqueado por 5 minutos após 5 tentativas erradas." e, enquanto durar o bloqueio,
   "Muitas tentativas sem sucesso. Tente de novo em N min ou redefina sua senha."
@@ -357,7 +357,7 @@ A resposta é igual exista ou não a conta, para não revelar quem está cadastr
 }
 ```
 
-- O e-mail sai em segundo plano, depois da resposta, com assunto "Hora Certa — crie uma nova senha", versão em HTML e em
+- O e-mail sai em segundo plano, depois da resposta, com assunto "Hora Certa: crie uma nova senha", versão em HTML e em
   texto simples. Uma falha no envio aparece só no terminal do servidor.
 - Um novo pedido para a mesma conta em menos de **1 minuto** não gera outro link nem outro e-mail (a resposta é a mesma).
 - `linkDemo` traz o link (`"redefinir-senha.html?token=9f2c...e41a"`) só quando o envio de e-mail **não** está
@@ -376,7 +376,7 @@ A resposta é igual exista ou não a conta, para não revelar quem está cadastr
 
 **Corpo** `{ "token": "9f2c...e41a", "senha": "NovaSenha1" }`
 
-**200** `{ "ok": true }` — o link fica usado, e o bloqueio de login daquele e-mail é zerado.
+**200** `{ "ok": true }`. O link fica usado, e o bloqueio de login daquele e-mail é zerado.
 
 **Erros:** `400` link inválido/vencido/já usado · `422` campo `senha`.
 
@@ -384,7 +384,7 @@ A resposta é igual exista ou não a conta, para não revelar quem está cadastr
 
 ### 4.3 Usuários (`/usuarios`)
 
-#### `GET /usuarios/me` — *extra* · Logado
+#### `GET /usuarios/me` · *extra* · Logado
 **200** Usuário logado.
 
 #### `PUT /usuarios/me` · Logado
@@ -449,7 +449,7 @@ A resposta é igual exista ou não a conta, para não revelar quem está cadastr
 
 **200** Lista de Usuários + `totalReservas`, em ordem alfabética.
 
-#### `GET /usuarios/:id` — *extra* · Gestor
+#### `GET /usuarios/:id` · *extra* · Gestor
 **200** Usuário + `totalReservas`. **Erros:** `404`.
 
 #### `PATCH /usuarios/:id/perfil` · Gestor
@@ -463,7 +463,7 @@ A resposta é igual exista ou não a conta, para não revelar quem está cadastr
 - `403` "Você não pode mudar o seu próprio perfil. Peça a outro gestor."
 - `404` "Usuário não encontrado."
 
-#### `DELETE /usuarios/:id` — *extra* · Gestor
+#### `DELETE /usuarios/:id` · *extra* · Gestor
 
 Exclui só contas **sem histórico**, isto é, sem reservas, decisões ou chamados ligados a elas.
 
@@ -574,7 +574,7 @@ futuras são canceladas e `canceladas` diz quantas.
 - `422` campo `data`: data no passado, mais de 60 dias à frente, domingo ou data inválida.
 - `422` campo `inicio`/`fim`: fora de 07:00–22:00, fora do passo de 30 min, fim antes do início, duração fora de 30 min–4 h, horário que já passou.
 - `422` campo `finalidade`: 5 a 200 caracteres, sem `<` e `>`.
-- `409` campo `horario` — **bloqueio de conflito**:
+- `409` campo `horario` (**bloqueio de conflito**):
   ```json
   {
     "mensagem": "Esse horário já está reservado: Sala 103 tem uma solicitação aguardando aprovação em 24/11/2026, das 08:00 às 10:00.",
@@ -691,7 +691,7 @@ Registra a entrega da chave/equipamento. Liberada a partir de 1 hora antes do in
 
 **200** Lista de Chamados: por prioridade (alta → baixa) e, empatados, do mais antigo; com `status=concluido`, do concluído mais recente.
 
-#### `GET /chamados/:id` — *extra*
+#### `GET /chamados/:id` · *extra*
 **200** Chamado. **Erros:** `404`.
 
 #### `POST /chamados`
