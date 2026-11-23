@@ -1,22 +1,12 @@
-/* =========================================================
-   Hora Certa — testes automáticos da API
-   Uso: npm test   (dentro da pasta backend/)
-
-   Os testes NÃO mexem nas tabelas reais: criam um schema temporário
-   (api_teste_xxxx) no mesmo banco, rodam o db/schema.sql nele, testam
-   todas as rotas por HTTP e apagam o schema no final.
-   ========================================================= */
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
 const { once } = require('events');
 
-// ---------- Ambiente de teste (antes de carregar a API) ----------
 require('dotenv').config({ path: path.resolve(__dirname, '..', '..', '.env'), quiet: true });
 if (!process.env.DATABASE_URL) throw new Error('Defina DATABASE_URL no .env da raiz para rodar os testes.');
 const SCHEMA = 'api_teste_' + Date.now().toString(36);
-// O pooler do Neon não aceita search_path: os testes usam a conexão direta (sem "-pooler").
 const URL_DIRETA = process.env.DATABASE_URL.replace('-pooler.', '.');
 Object.assign(process.env, {
   DATABASE_URL: URL_DIRETA,
@@ -34,12 +24,11 @@ const { criarApp } = require('../src/app');
 const db = require('../src/db');
 const D = require('../src/utils/datas');
 
-let admin;     // conexão própria dos testes (prepara e limpa o schema)
+let admin;
 let servidor;
-let BASE;      // http://127.0.0.1:<porta>
-const s = {};  // estado compartilhado entre os testes (tokens e ids)
+let BASE;
+const s = {};
 
-// ---------- Ajudantes ----------
 async function api(metodo, caminho, { token, corpo, query, bruto } = {}) {
   let url = BASE + caminho;
   if (query) url += '?' + new URLSearchParams(query);
@@ -52,14 +41,13 @@ async function api(metodo, caminho, { token, corpo, query, bruto } = {}) {
   });
   const texto = await resp.text();
   let dados = texto;
-  try { dados = texto ? JSON.parse(texto) : null; } catch (e) { /* HTML ou texto */ }
+  try { dados = texto ? JSON.parse(texto) : null; } catch (e) {  }
   return { status: resp.status, dados, tipo: resp.headers.get('content-type') || '' };
 }
 function esperar(r, status) {
   assert.equal(r.status, status, `esperava ${status}, veio ${r.status}: ${JSON.stringify(r.dados)}`);
   return r.dados;
 }
-/** Próximo dia (a partir de amanhã) em que o instituto funciona (segunda a sábado). */
 function proximoDiaUtil(apos = 1) {
   let d = D.somarDias(D.hojeISO(), apos);
   while (D.diaDaSemana(d) === 0) d = D.somarDias(d, 1);
@@ -77,7 +65,6 @@ function proximoDomingo() {
 }
 const PNG_1PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-// ---------- Preparação e limpeza ----------
 before(async () => {
   admin = new Client({ connectionString: URL_DIRETA });
   await admin.connect();
@@ -90,7 +77,6 @@ before(async () => {
     [bcrypt.hashSync('Gestor123', 4)]);
   s.gestorId = g.id;
 
-  // Segurança: a API precisa estar apontando para o schema de teste, nunca para as tabelas reais.
   const { rows: [{ schema }] } = await db.query('SELECT current_schema() AS schema');
   assert.equal(schema, SCHEMA, 'a API não está usando o schema de teste');
 
@@ -108,7 +94,6 @@ after(async () => {
   }
 });
 
-// =====================================================================
 test('saúde: API e banco no ar', async () => {
   const d = esperar(await api('GET', '/api/saude'), 200);
   assert.equal(d.status, 'ok');
@@ -229,7 +214,6 @@ test('pedidos de acesso e perfis da equipe (gestor)', async () => {
   assert.equal(recusado.solicitacaoAcesso, null);
   assert.equal((await api('POST', `/api/usuarios/${s.docenteId}/decisao-acesso`, { token: s.gestor, corpo: { aprovar: true } })).status, 404);
 
-  // O token antigo da Carla já vale como técnico: o perfil é lido do banco a cada requisição.
   esperar(await api('GET', '/api/chamados', { token: s.tecnico }), 200);
 
   const busca = esperar(await api('GET', '/api/usuarios', { token: s.gestor, query: { busca: 'SOUZA' } }), 200);
@@ -241,7 +225,6 @@ test('pedidos de acesso e perfis da equipe (gestor)', async () => {
   assert.equal((await api('PATCH', `/api/usuarios/${s.alunoId}/perfil`, { token: s.gestor, corpo: { perfil: 'gestor' } })).status, 422);
   assert.equal((await api('PATCH', `/api/usuarios/${s.docenteId}/perfil`, { token: s.gestor, corpo: { perfil: 'tecnico' } })).status, 422);
   assert.equal(esperar(await api('PATCH', `/api/usuarios/${s.docenteId}/perfil`, { token: s.gestor, corpo: { perfil: 'gestor' } }), 200).perfil, 'gestor');
-  // Docente que virou gestor não pode virar discente pelo perfil (regra do banco)
   assert.equal(esperar(await api('PUT', '/api/usuarios/me', { token: s.docente, corpo: { nome: 'Bruno Lima', vinculo: 'discente' } }), 403).campo, 'vinculo');
   assert.equal(esperar(await api('PATCH', `/api/usuarios/${s.docenteId}/perfil`, { token: s.gestor, corpo: { perfil: 'comum' } }), 200).perfil, 'comum');
   assert.equal(esperar(await api('GET', `/api/usuarios/${s.docenteId}`, { token: s.gestor }), 200).nome, 'Bruno Lima');
@@ -403,8 +386,6 @@ test('recursos: inativar cancela as reservas futuras; exclusão só sem históri
   assert.equal((await api('GET', `/api/recursos/${nb.id}`, { token: s.gestor })).status, 404);
 });
 
-// A entrega só é liberada perto do horário: o teste usa uma reserva de agora,
-// gravada direto no schema de teste. Fica de fora se o instituto estiver fechado.
 const agora = D.agoraLocal();
 const slot = Math.floor(agora.minutos / 30) * 30;
 const podeAtender = D.diaDaSemana(agora.data) !== 0 && slot >= 7 * 60 && slot + 60 <= 22 * 60;

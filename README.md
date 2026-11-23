@@ -145,13 +145,30 @@ git commit -m "o que você mudou"
 git push
 ```
 
-## Ligando no back-end Node.js/Express
+## Back-end (Node.js + Express + PostgreSQL)
 
-1. Em `js/config.js`, troque `USAR_MOCK: true` por `false` e ajuste `API_URL`.
-2. A API deve responder em JSON. Em caso de erro, use o status HTTP certo e o corpo `{ "mensagem": "...", "campo": "email" }`. O `campo` é opcional e faz o erro aparecer embaixo do campo certo.
-3. O login devolve `{ token, usuario }`. O front envia `Authorization: Bearer <token>` em todas as chamadas. Uma resposta 401 leva o usuário de volta ao login.
-4. Habilite CORS no Express se o front rodar em outra porta.
-5. Com o back-end, os dados de exemplo deixam de existir. Crie o **primeiro gestor direto no banco de dados**; depois disso, é ele quem aprova os próximos pelo sistema.
+O back-end fica na pasta [`backend/`](backend/README.md) e usa o banco PostgreSQL do Neon ([`db/schema.sql`](db/schema.sql)).
+
+1. Copie `.env.example` para `.env` (na raiz do repositório) e preencha `DATABASE_URL` e `JWT_SECRET`.
+2. Rode:
+
+   ```bash
+   cd backend
+   npm install
+   npm start
+   ```
+3. Abra **http://localhost:3000**. Aberto por esse endereço, o site usa a API real automaticamente; pelo Live Server, continua no modo demonstração.
+
+- Como funciona por dentro, testes (`npm test`) e variáveis do `.env`: [`backend/README.md`](backend/README.md)
+- **Especificação completa das rotas** (métodos, URLs, payloads e respostas): [`backend/API.md`](backend/API.md)
+
+Contrato entre o front e a API:
+
+1. Respostas em JSON. Em caso de erro, o status HTTP certo e o corpo `{ "mensagem": "...", "campo": "email" }`. O `campo` é opcional e faz o erro aparecer embaixo do campo certo.
+2. O login devolve `{ token, usuario }`. O front envia `Authorization: Bearer <token>` em todas as chamadas. Uma resposta 401 leva o usuário de volta ao login.
+3. Com o back-end, os dados de exemplo deixam de existir. O **primeiro gestor é criado direto no banco de dados**; depois disso, é ele quem aprova os próximos pelo sistema.
+
+Rotas usadas pelo front (todas começam com `/api`):
 
 | Método | Rota | Uso |
 |---|---|---|
@@ -198,14 +215,12 @@ git push
 | PATCH | /chamados/:id/iniciar | — |
 | PATCH | /chamados/:id/concluir | `{ solucao, liberar }` |
 
-O formato exato de cada objeto (usuário, recurso, reserva, chamado) está em `js/mock-db.js`, que serve de "contrato" para o back-end.
+O formato de cada objeto (usuário, recurso, reserva, chamado) segue `js/mock-db.js`, o "contrato" usado pelo front; os detalhes estão em [`backend/API.md`](backend/API.md).
 
-**Importante para o servidor:** repita todas as validações no back-end. A checagem de conflito precisa ser feita no banco, dentro de uma transação, por exemplo:
+No servidor, todas as validações são repetidas, as senhas são guardadas com **bcrypt** (o "hash" do `mock-db.js` serve só para demonstração) e o conflito de horário é conferido dentro de uma transação e garantido pelo próprio banco (restrição `reservas_sem_conflito`). Como as colunas usam camelCase, os nomes vão entre aspas no SQL:
 
 ```sql
 SELECT 1 FROM reservas
-WHERE recurso_id = $1 AND status IN ('ativa', 'pendente') AND data = $2
+WHERE "recursoId" = $1 AND status IN ('ativa', 'pendente') AND data = $2
   AND inicio < $4 AND fim > $3;  -- $3 = novo início, $4 = novo fim
 ```
-
-Guarde as senhas com **bcrypt**. O "hash" do `mock-db.js` serve só para demonstração.
