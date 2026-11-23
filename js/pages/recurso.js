@@ -29,7 +29,7 @@
       naoEncontrado(e.message);
       return;
     }
-    document.title = `${recurso.nome} — Hora Certa`;
+    document.title = `${recurso.nome} · Hora Certa`;
     U.qs('#bc-nome').textContent = recurso.nome;
     renderEstrutura();
     carregarSemana();

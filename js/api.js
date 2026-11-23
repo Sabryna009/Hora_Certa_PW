@@ -1,5 +1,5 @@
 /* =========================================================
-   Hora Certa — camada de comunicação com o servidor
+   Hora Certa: camada de comunicação com o servidor
    Todas as páginas chamam HC.api.*. Com USAR_MOCK = true as chamadas
    vão para a API de demonstração (mock-db.js); com false viram
    requisições fetch() para a API Express (rotas listadas no README).

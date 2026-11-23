@@ -47,7 +47,7 @@
   let escala = '';
   for (let h = cfg.HORA_ABERTURA; h <= cfg.HORA_FECHAMENTO; h += passoEscala) escala += `<span>${String(h).padStart(2, '0')}h</span>`;
   U.qs('#escala').innerHTML = escala;
-  U.qs('#faixa-horario').textContent = `${U.hhmm(abre)} — ${U.hhmm(fecha)}`;
+  U.qs('#faixa-horario').textContent = `${U.hhmm(abre)} às ${U.hhmm(fecha)}`;
 
   // ---- Eventos ----
   f.recurso.addEventListener('change', () => {
@@ -123,7 +123,7 @@
     f.recurso.innerHTML = '<option value="">Escolha um recurso</option>' + grupos.map(([cat, rotulo]) => {
       const itens = disponiveis.filter((r) => r.categoria === cat);
       if (!itens.length) return '';
-      return `<optgroup label="${rotulo}">${itens.map((r) => `<option value="${U.esc(r.id)}">${U.esc(r.nome)} — ${U.esc(cat === 'sala' ? `${r.capacidade} lugares` : r.patrimonio)}</option>`).join('')}</optgroup>`;
+      return `<optgroup label="${rotulo}">${itens.map((r) => `<option value="${U.esc(r.id)}">${U.esc(r.nome)} · ${U.esc(cat === 'sala' ? `${r.capacidade} lugares` : r.patrimonio)}</option>`).join('')}</optgroup>`;
     }).join('');
     const pedidoRecurso = p.get('recurso');
     if (pedidoRecurso) {
@@ -234,10 +234,10 @@
     const r = recursos.find((x) => x.id === f.recurso.value);
     const dur = U.min(dados.fim) - U.min(dados.inicio);
     U.qs('#resumo').innerHTML = `
-      <div><dt>Recurso</dt><dd>${r ? U.esc(r.nome) : '—'}</dd></div>
+      <div><dt>Recurso</dt><dd>${r ? U.esc(r.nome) : '-'}</dd></div>
       ${r ? `<div><dt>${r.categoria === 'sala' ? 'Local' : 'Onde retirar'}</dt><dd>${U.esc(r.local)}</dd></div>` : ''}
-      <div><dt>Data</dt><dd>${U.isISODate(dados.data) ? U.esc(U.dataLonga(dados.data)) : '—'}</dd></div>
-      <div><dt>Horário</dt><dd>${dur > 0 ? `${dados.inicio} às ${dados.fim} (${U.duracaoTexto(dur)})` : '—'}</dd></div>
+      <div><dt>Data</dt><dd>${U.isISODate(dados.data) ? U.esc(U.dataLonga(dados.data)) : '-'}</dd></div>
+      <div><dt>Horário</dt><dd>${dur > 0 ? `${dados.inicio} às ${dados.fim} (${U.duracaoTexto(dur)})` : '-'}</dd></div>
       <div><dt>Solicitante</dt><dd>${U.esc(usuario.nome)}</dd></div>`;
     let classe = 'status-neutral', ic = 'info', texto;
     if (!r) texto = 'Escolha um recurso para ver a disponibilidade.';

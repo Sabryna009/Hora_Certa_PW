@@ -53,7 +53,7 @@
           ${urgente ? `<span class="badge badge-warn">Começa ${U.esc(U.tempoAte(inicio))}</span>` : ''}</div>
         <div class="req-meta">
           <span>${ui.icone('clock', 16)}${U.esc(U.dataLonga(r.data))} · ${r.inicio} – ${r.fim} (${U.duracaoTexto(dur)})</span>
-          <span>${ui.icone('user', 16)}${U.esc(s.nome || '—')} · ${U.esc(U.VINCULOS[s.vinculo] || '')}</span>
+          <span>${ui.icone('user', 16)}${U.esc(s.nome || '-')} · ${U.esc(U.VINCULOS[s.vinculo] || '')}</span>
         </div>
         <p class="req-fin"><strong>Finalidade:</strong> ${U.esc(r.finalidade)}</p>
         <span class="small muted">Pedido feito ${U.esc(ui.haQuanto(r.criadoEm))} · ${U.esc(r.codigo)}${s.email ? ` · ${U.esc(s.email)}` : ''}</span>
@@ -112,7 +112,7 @@
         <tbody>${itens.map((r) => `<tr>
           <td class="nowrap small">${U.esc(ui.haQuanto(r.decididoEm))}</td>
           <td><strong>${U.esc(r.recurso.nome)}</strong></td>
-          <td>${U.esc(r.solicitante ? r.solicitante.nome : '—')}</td>
+          <td>${U.esc(r.solicitante ? r.solicitante.nome : '-')}</td>
           <td class="nowrap">${U.dataCurta(r.data)} · ${r.inicio} – ${r.fim}</td>
           <td>${r.situacao === 'recusada' ? `<span class="badge badge-err">Recusada</span><div class="motivo">${U.esc(r.motivoRecusa || '')}</div>` : '<span class="badge badge-ok">Aprovada</span>'}</td>
         </tr>`).join('')}</tbody></table></div>`;

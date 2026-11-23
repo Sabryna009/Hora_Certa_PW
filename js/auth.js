@@ -1,5 +1,5 @@
 /* =========================================================
-   Hora Certa — sessão do usuário (login, logout e proteção de páginas)
+   Hora Certa: sessão do usuário (login, logout e proteção de páginas)
    ========================================================= */
 (function () {
   'use strict';

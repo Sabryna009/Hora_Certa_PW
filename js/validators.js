@@ -1,5 +1,5 @@
 /* =========================================================
-   Hora Certa — regras de validação
+   Hora Certa: regras de validação
    Cada função devolve '' quando está tudo certo ou a mensagem de erro.
    As mesmas regras são usadas no formulário e na API de demonstração.
    (No back-end Express, repita estas regras: o servidor nunca deve

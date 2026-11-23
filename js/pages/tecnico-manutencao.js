@@ -63,9 +63,9 @@
   }
 
   function cartao(c) {
-    const linhas = [`Aberto por ${U.esc(c.abertoPorNome || '—')} ${U.esc(ui.haQuanto(c.abertoEm))}${c.origem === 'devolucao' ? ' (na devolução de uma reserva)' : ''}`];
-    if (c.iniciadoEm && c.status !== 'aberto') linhas.push(`Atendimento iniciado por ${U.esc(c.iniciadoPorNome || '—')} ${U.esc(ui.haQuanto(c.iniciadoEm))}`);
-    if (c.concluidoEm) linhas.push(`Concluído por ${U.esc(c.concluidoPorNome || '—')} em ${U.esc(ui.quando(c.concluidoEm))}`);
+    const linhas = [`Aberto por ${U.esc(c.abertoPorNome || '-')} ${U.esc(ui.haQuanto(c.abertoEm))}${c.origem === 'devolucao' ? ' (na devolução de uma reserva)' : ''}`];
+    if (c.iniciadoEm && c.status !== 'aberto') linhas.push(`Atendimento iniciado por ${U.esc(c.iniciadoPorNome || '-')} ${U.esc(ui.haQuanto(c.iniciadoEm))}`);
+    if (c.concluidoEm) linhas.push(`Concluído por ${U.esc(c.concluidoPorNome || '-')} em ${U.esc(ui.quando(c.concluidoEm))}`);
     let acoes = '';
     if (c.status === 'aberto') acoes += `<button type="button" class="btn btn-secondary" data-iniciar="${c.id}">Iniciar atendimento</button>`;
     if (c.status !== 'concluido') acoes += `<button type="button" class="btn btn-primary" data-concluir="${c.id}">${ui.icone('check', 18, 2.6)}Concluir</button>`;
@@ -100,7 +100,7 @@
     if (!c) return;
     const res = await ui.abrirModal({
       titulo: `Concluir ${c.codigo}`, largura: 540,
-      corpo: `<p class="modal-text"><strong>${U.esc(c.recurso.nome)}</strong> — ${U.esc(c.descricao)}</p>
+      corpo: `<p class="modal-text"><strong>${U.esc(c.recurso.nome)}</strong>: ${U.esc(c.descricao)}</p>
         <div class="field"><label class="label" for="solucao">O que foi feito? <span class="req">*</span></label>
           <textarea class="input${anterior.erro ? ' is-invalid' : ''}" id="solucao" name="solucao" rows="3" maxlength="300" placeholder="Ex.: lâmpada trocada e projetor testado">${U.esc(anterior.solucao || '')}</textarea>
           ${anterior.erro ? `<p class="field-error">${ui.icone('x', 16, 2.6)}<span>${U.esc(anterior.erro)}</span></p>` : ''}</div>
@@ -131,7 +131,7 @@
     const grupos = [['sala', 'Salas'], ['equipamento', 'Equipamentos']];
     const opcoes = grupos.map(([cat, rot]) => {
       const itens = recursos.filter((r) => r.categoria === cat);
-      return itens.length ? `<optgroup label="${rot}">${itens.map((r) => `<option value="${U.esc(r.id)}"${r.id === anterior.recursoId ? ' selected' : ''}>${U.esc(r.nome)} — ${U.esc(r.patrimonio)}${r.status === 'manutencao' ? ' (em manutenção)' : ''}</option>`).join('')}</optgroup>` : '';
+      return itens.length ? `<optgroup label="${rot}">${itens.map((r) => `<option value="${U.esc(r.id)}"${r.id === anterior.recursoId ? ' selected' : ''}>${U.esc(r.nome)} · ${U.esc(r.patrimonio)}${r.status === 'manutencao' ? ' (em manutenção)' : ''}</option>`).join('')}</optgroup>` : '';
     }).join('');
     const erro = (campo) => (anterior.campo === campo ? `<p class="field-error">${ui.icone('x', 16, 2.6)}<span>${U.esc(anterior.erro)}</span></p>` : '');
     const prio = anterior.prioridade || 'media';

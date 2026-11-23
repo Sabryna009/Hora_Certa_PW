@@ -1,5 +1,5 @@
 /* =========================================================
-   Hora Certa — interface compartilhada
+   Hora Certa: interface compartilhada
    Logo, ícones, menu lateral, avisos (toast), modais, erros de
    formulário, selos de status e paginação.
    ========================================================= */
@@ -488,7 +488,7 @@
     lateral.setAttribute('aria-label', 'Menu');
     lateral.innerHTML = `
       <div class="sidebar-top">
-        <a href="${HC.auth.paginaInicial(usuario)}" class="sidebar-logo" aria-label="Hora Certa — início" data-logo="escuro" data-tam="38"></a>
+        <a href="${HC.auth.paginaInicial(usuario)}" class="sidebar-logo" aria-label="Hora Certa, início" data-logo="escuro" data-tam="38"></a>
         <button type="button" class="icon-btn icon-btn-dark sidebar-fechar" data-fechar-menu aria-label="Fechar menu">${icone('x', 22, 2.4)}</button>
       </div>
       ${tecnico ? '' : `<a href="nova-reserva.html" class="btn btn-primary btn-block">${icone('plus', 18, 2.6)}Nova reserva</a>`}
@@ -509,7 +509,7 @@
     topo.className = 'topbar';
     topo.innerHTML = `<div class="topbar-start">
         <button type="button" class="icon-btn icon-btn-dark" data-abrir-menu aria-label="Abrir menu" aria-controls="menu-lateral" aria-expanded="false">${icone('menu', 24)}</button>
-        <a href="${HC.auth.paginaInicial(usuario)}" aria-label="Hora Certa — início" data-logo="escuro" data-tam="30" data-sub="nao"></a>
+        <a href="${HC.auth.paginaInicial(usuario)}" aria-label="Hora Certa, início" data-logo="escuro" data-tam="30" data-sub="nao"></a>
       </div>
       <div class="topbar-actions">
         <a href="perfil.html" class="avatar${usuario.foto ? ' has-photo' : ''}" aria-label="Meu perfil">${avatarConteudo(usuario)}</a>

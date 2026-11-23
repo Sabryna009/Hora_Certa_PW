@@ -108,7 +108,7 @@
       <div class="req-body">
         <div class="req-title"><strong id="atd-${r.id}">${U.esc(r.recurso.nome)}</strong>${ui.tagCategoria(r.recurso.categoria)}${ui.badgeEtapa(r.etapa)}</div>
         <div class="req-meta">
-          <span>${ui.icone('user', 16)}${U.esc(s.nome || '—')} · ${U.esc(U.VINCULOS[s.vinculo] || '')}</span>
+          <span>${ui.icone('user', 16)}${U.esc(s.nome || '-')} · ${U.esc(U.VINCULOS[s.vinculo] || '')}</span>
           <span>${ui.icone('box', 16)}${U.esc(r.recurso.local)}</span>
         </div>
         <span class="small muted">${U.esc(r.finalidade)} · ${U.esc(r.codigo)}</span>
@@ -126,7 +126,7 @@
     const s = r.solicitante || {};
     return `<dl class="summary summary-box">
       <div class="span-2"><dt>Recurso</dt><dd>${U.esc(r.recurso.nome)}</dd></div>
-      <div><dt>Pessoa</dt><dd>${U.esc(s.nome || '—')}</dd></div>
+      <div><dt>Pessoa</dt><dd>${U.esc(s.nome || '-')}</dd></div>
       <div><dt>Horário</dt><dd>${U.dataCurta(r.data).slice(0, 5)} · ${r.inicio} – ${r.fim}</dd></div></dl>`;
   }
 
@@ -172,7 +172,7 @@
             <textarea class="input${anterior.erro ? ' is-invalid' : ''}" id="dev-defeito" name="defeito" rows="3" maxlength="300" placeholder="Ex.: lâmpada não acende, cabo HDMI quebrado">${U.esc(anterior.defeito || '')}</textarea>
             ${anterior.erro ? `<p class="field-error">${ui.icone('x', 16, 2.6)}<span>${U.esc(anterior.erro)}</span></p>` : ''}</div>
           <div class="field"><label class="label" for="dev-prio">Prioridade do conserto</label>
-            <select class="input" id="dev-prio" name="prioridade"><option value="media">Média</option><option value="alta"${anterior.prioridade === 'alta' ? ' selected' : ''}>Alta — o recurso é muito usado</option><option value="baixa"${anterior.prioridade === 'baixa' ? ' selected' : ''}>Baixa — dá para esperar</option></select></div>
+            <select class="input" id="dev-prio" name="prioridade"><option value="media">Média</option><option value="alta"${anterior.prioridade === 'alta' ? ' selected' : ''}>Alta (o recurso é muito usado)</option><option value="baixa"${anterior.prioridade === 'baixa' ? ' selected' : ''}>Baixa (dá para esperar)</option></select></div>
         </div>
         <div class="field"><label class="label" for="dev-obs">Observação (opcional)</label>
           <textarea class="input" id="dev-obs" name="obs" rows="2" maxlength="200">${U.esc(anterior.obs || '')}</textarea></div>`,

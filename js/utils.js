@@ -1,5 +1,5 @@
 /* =========================================================
-   Hora Certa — funções utilitárias (datas, texto, URL)
+   Hora Certa: funções utilitárias (datas, texto, URL)
    ========================================================= */
 (function () {
   'use strict';

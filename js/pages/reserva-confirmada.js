@@ -14,7 +14,7 @@
     if (r.situacao === 'cancelada') { semReserva('Esta reserva foi cancelada.'); return; }
     const dur = U.min(r.fim) - U.min(r.inicio);
     const pend = r.situacao === 'pendente';
-    if (pend) document.title = 'Pedido enviado — Hora Certa';
+    if (pend) document.title = 'Pedido enviado · Hora Certa';
     const simbolo = pend
       ? '<polygon points="24,3 72,3 93,42 72,81 24,81 3,42" fill="#F5B544"/><path d="M48 22v21l13 8" fill="none" stroke="#0E1311" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
       : '<polygon points="24,3 72,3 93,42 72,81 24,81 3,42" fill="#19B98A"/><path d="M30 43l12 12 25-26" fill="none" stroke="#0E1311" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
