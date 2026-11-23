@@ -7,6 +7,7 @@ const V = require('../validacoes');
 const { erro } = require('../erros');
 const { texto } = require('../utils/geral');
 const { usuarioPublico } = require('./formatos');
+const correio = require('./emailService');
 
 const R = config.regras;
 const MSG_LINK = 'Este link é inválido ou já expirou. Peça um novo.';
@@ -103,22 +104,39 @@ async function solicitarRecuperacao(email) {
   const msg = V.email(e);
   if (msg) throw erro(msg, 422, 'email');
 
-  const { rows: [u] } = await db.query('SELECT id, email FROM usuarios WHERE email = $1', [e]);
+  const { rows: [u] } = await db.query('SELECT id, nome, email FROM usuarios WHERE email = $1', [e]);
   let linkDemo = null;
   if (u) {
     const token = crypto.randomBytes(32).toString('hex');
-    await db.transacao(async (c) => {
+    const criado = await db.transacao(async (c) => {
+      const { rowCount: recente } = await c.query(
+        `SELECT 1 FROM tokens WHERE "usuarioId" = $1 AND "criadoEm" > now() - make_interval(secs => $2)`,
+        [u.id, R.REENVIO_RECUPERACAO_SEG]);
+      if (recente) return false;
       await c.query('DELETE FROM tokens WHERE "usuarioId" = $1', [u.id]);
       await c.query(
         `INSERT INTO tokens ("tokenHash", "usuarioId", "expiraEm")
          VALUES ($1, $2, now() + make_interval(mins => $3))`,
         [sha256(token), u.id, R.TOKEN_RECUPERACAO_MIN]);
+      return true;
     });
-    const link = 'redefinir-senha.html?token=' + token;
-    if (!config.producao) console.log(`[recuperação de senha] ${u.email}: ${link}`);
-    if (config.mostrarLinkRecuperacao) linkDemo = link;
+    if (criado) {
+      const caminho = 'redefinir-senha.html?token=' + token;
+      const link = `${config.appUrl}/${caminho}`;
+      if (config.email.configurado) enviarEmailRecuperacao(u, link);
+      else if (!config.producao) console.log(`[recuperação de senha] ${u.email}: ${link}`);
+      if (config.mostrarLinkRecuperacao) linkDemo = caminho;
+    }
   }
   return { mensagem: 'Se o e-mail estiver cadastrado, você receberá um link para criar uma nova senha.', linkDemo };
+}
+
+function enviarEmailRecuperacao(u, link) {
+  correio.enviarRecuperacao(u, link)
+    .then(() => {
+      if (config.logRequisicoes) console.log(`[e-mail] link de recuperação enviado para ${u.email}`);
+    })
+    .catch((err) => console.error(`[e-mail] não foi possível enviar para ${u.email}: ${err.message}`));
 }
 
 async function buscarToken(executor, token, travar = false) {

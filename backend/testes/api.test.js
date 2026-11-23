@@ -9,26 +9,92 @@ require('dotenv').config({ path: path.resolve(__dirname, '..', '..', '.env'), qu
 if (!process.env.DATABASE_URL) throw new Error('Defina DATABASE_URL no .env da raiz para rodar os testes.');
 const SCHEMA = 'api_teste_' + Date.now().toString(36);
 const URL_DIRETA = process.env.DATABASE_URL.replace('-pooler.', '.');
+const APP_URL = 'http://hora-certa.test';
 Object.assign(process.env, {
   DATABASE_URL: URL_DIRETA,
   DB_SCHEMA: SCHEMA,
   LOG_REQUISICOES: 'false',
-  MOSTRAR_LINK_RECUPERACAO: 'true',
   BCRYPT_CUSTO: '4',
   SERVIR_FRONT: 'true',
-  JWT_SECRET: process.env.JWT_SECRET || 'segredo-dos-testes'
+  JWT_SECRET: process.env.JWT_SECRET || 'segredo-dos-testes',
+  APP_URL,
+  SMTP_HOST: '127.0.0.1',
+  SMTP_SECURE: 'false',
+  SMTP_USER: '',
+  SMTP_PASS: '',
+  EMAIL_REMETENTE: 'Hora Certa <nao-responda@horacerta.test>'
 });
+delete process.env.MOSTRAR_LINK_RECUPERACAO;
 
 const { Client } = require('pg');
 const bcrypt = require('bcryptjs');
-const { criarApp } = require('../src/app');
-const db = require('../src/db');
-const D = require('../src/utils/datas');
+const { SMTPServer } = require('smtp-server');
 
+let criarApp;
+let db;
+let D;
 let admin;
 let servidor;
+let smtp;
 let BASE;
 const s = {};
+const emails = [];
+
+// ---------- Servidor de e-mail de teste ----------
+function iniciarSmtp() {
+  smtp = new SMTPServer({
+    secure: false,
+    hideSTARTTLS: true,
+    disabledCommands: ['STARTTLS', 'AUTH'],
+    logger: false,
+    onData(stream, session, callback) {
+      const partes = [];
+      stream.on('data', (c) => partes.push(c));
+      stream.on('end', () => {
+        emails.push({
+          de: session.envelope.mailFrom.address,
+          para: session.envelope.rcptTo.map((r) => r.address),
+          bruto: Buffer.concat(partes).toString('utf8')
+        });
+        callback();
+      });
+    }
+  });
+  return new Promise((ok, falha) => {
+    smtp.server.once('error', falha);
+    smtp.listen(0, '127.0.0.1', () => ok(smtp.server.address().port));
+  });
+}
+
+async function esperarEmail(quantidade, ms = 10000) {
+  const limite = Date.now() + ms;
+  while (emails.length < quantidade) {
+    if (Date.now() > limite) throw new Error(`o e-mail não chegou em ${ms} ms`);
+    await new Promise((ok) => setTimeout(ok, 50));
+  }
+  return emails[quantidade - 1];
+}
+
+const latin1 = (txt) => txt.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+
+function corpoDoEmail(bruto) {
+  return bruto.split(/\r?\n--[^\r\n]+\r?\n/).map((parte) => {
+    const [cab, ...resto] = parte.split(/\r?\n\r?\n/);
+    const corpo = resto.join('\n\n');
+    if (/content-transfer-encoding:\s*base64/i.test(cab)) return Buffer.from(corpo.replace(/\s+/g, ''), 'base64').toString('utf8');
+    if (/content-transfer-encoding:\s*quoted-printable/i.test(cab)) return Buffer.from(latin1(corpo), 'latin1').toString('utf8');
+    return corpo;
+  }).join('\n');
+}
+
+function cabecalhoDoEmail(bruto, nome) {
+  const m = bruto.match(new RegExp(`^${nome}:[ \\t]*(.*(?:\\r?\\n[ \\t].*)*)`, 'mi'));
+  if (!m) return '';
+  return m[1].replace(/\r?\n[ \t]+/g, ' ').replace(/\?=\s+=\?/g, '?==?')
+    .replace(/=\?utf-8\?([qb])\?([^?]*)\?=/gi, (_, tipo, txt) => (tipo.toUpperCase() === 'B'
+      ? Buffer.from(txt, 'base64').toString('utf8')
+      : Buffer.from(latin1(txt.replace(/_/g, ' ')), 'latin1').toString('utf8')));
+}
 
 // ---------- Ajudantes ----------
 async function api(metodo, caminho, { token, corpo, query, bruto } = {}) {
@@ -69,6 +135,11 @@ const PNG_1PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1H
 
 // ---------- Preparação e limpeza ----------
 before(async () => {
+  process.env.SMTP_PORT = String(await iniciarSmtp());
+  ({ criarApp } = require('../src/app'));
+  db = require('../src/db');
+  D = require('../src/utils/datas');
+
   admin = new Client({ connectionString: URL_DIRETA });
   await admin.connect();
   await admin.query(`CREATE SCHEMA ${SCHEMA}`);
@@ -90,7 +161,8 @@ before(async () => {
 
 after(async () => {
   if (servidor) await new Promise((ok) => servidor.close(ok));
-  await db.encerrar().catch(() => {});
+  if (smtp) await new Promise((ok) => smtp.close(ok));
+  if (db) await db.encerrar().catch(() => {});
   if (admin) {
     await admin.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`).catch((e) => console.error('Falha ao apagar o schema de teste:', e.message));
     await admin.end();
@@ -390,11 +462,13 @@ test('recursos: inativar cancela as reservas futuras; exclusão só sem históri
   assert.equal((await api('GET', `/api/recursos/${nb.id}`, { token: s.gestor })).status, 404);
 });
 
-const agora = D.agoraLocal();
-const slot = Math.floor(agora.minutos / 30) * 30;
-const podeAtender = D.diaDaSemana(agora.data) !== 0 && slot >= 7 * 60 && slot + 60 <= 22 * 60;
-
-test('atendimento: retirada, devolução com defeito e agenda', { skip: !podeAtender && 'instituto fechado neste horário' }, async () => {
+test('atendimento: retirada, devolução com defeito e agenda', async (t) => {
+  const agora = D.agoraLocal();
+  const slot = Math.floor(agora.minutos / 30) * 30;
+  if (D.diaDaSemana(agora.data) === 0 || slot < 7 * 60 || slot + 60 > 22 * 60) {
+    t.skip('instituto fechado neste horário');
+    return;
+  }
   const { rows: [r] } = await admin.query(
     `INSERT INTO reservas (codigo, "recursoId", "usuarioId", data, inicio, fim, finalidade, status, "decididoPor", "decididoEm")
      VALUES ('R-2026-9001', $1, $2, $3, $4, $5, 'Aula prática de Redes', 'ativa', $6, now()) RETURNING id`,
@@ -466,14 +540,34 @@ test('chamados: abrir, iniciar e concluir liberando o recurso', async () => {
   assert.equal(esperar(await api('GET', '/api/chamados', { token: s.gestor, query: { status: 'concluido' } }), 200)[0].id, ch.id);
 });
 
-test('recuperação de senha: link, validação e troca', async () => {
+test('recuperação de senha: e-mail com o link, validação e troca', async () => {
   assert.equal(esperar(await api('POST', '/api/auth/recuperar-senha', { corpo: { email: 'x@gmail.com' } }), 422).campo, 'email');
+  const antes = emails.length;
   const nada = esperar(await api('POST', '/api/auth/recuperar-senha', { corpo: { email: 'naoexiste@ufam.edu.br' } }), 200);
   assert.equal(nada.linkDemo, null);
   const r = esperar(await api('POST', '/api/auth/recuperar-senha', { corpo: { email: 'bruno.lima@ufam.edu.br' } }), 200);
   assert.equal(r.mensagem, nada.mensagem, 'mesma mensagem para quem tem e quem não tem conta');
-  const token = r.linkDemo.split('token=')[1];
-  assert.match(token, /^[0-9a-f]{64}$/);
+  assert.equal(r.linkDemo, null, 'com o e-mail configurado, o link não aparece na tela');
+
+  const msg = await esperarEmail(antes + 1);
+  assert.deepEqual(msg.para, ['bruno.lima@ufam.edu.br'], 'só a conta que existe recebe e-mail');
+  assert.equal(msg.de, 'nao-responda@horacerta.test');
+  assert.match(cabecalhoDoEmail(msg.bruto, 'Subject'), /Hora Certa — crie uma nova senha/);
+  const corpo = corpoDoEmail(msg.bruto);
+  assert.match(corpo, /Olá, Bruno!/);
+  assert.match(corpo, /vale por 30 minutos/);
+  const link = corpo.match(/http:\/\/hora-certa\.test\/redefinir-senha\.html\?token=([0-9a-f]{64})/);
+  assert.ok(link, 'o e-mail traz o link completo de redefinição');
+  const token = link[1];
+
+  esperar(await api('POST', '/api/auth/recuperar-senha', { corpo: { email: 'bruno.lima@ufam.edu.br' } }), 200);
+  await new Promise((ok) => setTimeout(ok, 1500));
+  assert.equal(emails.length, antes + 1, 'pedido repetido em menos de 1 minuto não manda outro e-mail');
+  await assert.rejects(
+    require('../src/services/emailService').enviarRecuperacao({ nome: 'Fulano Teste', email: 'fulano@gmail.com' }, APP_URL),
+    /só é enviado para e-mails @ufam\.edu\.br/);
+  assert.equal(emails.length, antes + 1, 'nenhum e-mail sai para endereço fora do domínio institucional');
+
   const { rows } = await admin.query('SELECT "tokenHash" FROM tokens');
   assert.notEqual(rows[0].tokenHash, token, 'o banco guarda só o hash do token');
 

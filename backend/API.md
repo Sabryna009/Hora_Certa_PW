@@ -342,7 +342,9 @@ Cria a conta sempre com perfil `comum` e já devolve o login.
 
 #### `POST /auth/recuperar-senha` · Público
 
-Gera um link de uso único que vale 30 minutos. O banco guarda só o SHA-256 do token.
+Gera um link de uso único que vale 30 minutos e **envia por e-mail** para o endereço institucional **cadastrado na
+conta** (`APP_URL/redefinir-senha.html?token=...`). Só endereços `@ufam.edu.br` recebem. O banco guarda só o SHA-256
+do token.
 A resposta é igual exista ou não a conta, para não revelar quem está cadastrado.
 
 **Corpo** `{ "email": "maria.souza@ufam.edu.br" }`
@@ -351,11 +353,16 @@ A resposta é igual exista ou não a conta, para não revelar quem está cadastr
 ```json
 {
   "mensagem": "Se o e-mail estiver cadastrado, você receberá um link para criar uma nova senha.",
-  "linkDemo": "redefinir-senha.html?token=9f2c...e41a"
+  "linkDemo": null
 }
 ```
-Ainda não há envio de e-mail: o link aparece no terminal do servidor e em `linkDemo` (que fica `null` quando
-`MOSTRAR_LINK_RECUPERACAO=false` ou o e-mail não existe).
+
+- O e-mail sai em segundo plano, depois da resposta, com assunto "Hora Certa — crie uma nova senha", versão em HTML e em
+  texto simples. Uma falha no envio aparece só no terminal do servidor.
+- Um novo pedido para a mesma conta em menos de **1 minuto** não gera outro link nem outro e-mail (a resposta é a mesma).
+- `linkDemo` traz o link (`"redefinir-senha.html?token=9f2c...e41a"`) só quando o envio de e-mail **não** está
+  configurado (`SMTP_HOST` vazio) e o servidor não está em produção. Nesse caso o link também aparece no terminal.
+  `MOSTRAR_LINK_RECUPERACAO=true|false` força o comportamento.
 
 **Erros:** `422` campo `email`.
 
@@ -741,6 +748,7 @@ aceitos do cliente (o chamado aberto pela tela é sempre `manual`).
 | Senha com 8+ caracteres, maiúscula e número, guardada com **bcrypt** | `authService` |
 | Bloqueio de 5 minutos após 5 logins errados | `authService` + tabela `tentativas` |
 | Link de nova senha de uso único, válido por 30 min, só o hash no banco | `authService` + tabela `tokens` (`CHECK` de validade) |
+| Link enviado por e-mail (SMTP) só para o e-mail institucional cadastrado, no máximo um e-mail por minuto para a mesma conta | `authService` + `emailService` (Nodemailer) |
 | Perfis: discente é sempre comum; técnico só para técnico administrativo; ninguém muda o próprio perfil | `usuariosService` + `CHECK` no banco |
 | Reservas: 07:00–22:00, segunda a sábado, passo de 30 min, 30 min a 4 h, até 60 dias à frente, nada no passado | `validacoes.js` + `CHECK` no banco |
 | **Sem conflito de horário** no mesmo recurso (pendentes também seguram o horário) | consulta na transação com `SELECT ... FOR UPDATE` + `EXCLUDE USING gist` (`reservas_sem_conflito`) no banco |

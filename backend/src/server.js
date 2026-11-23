@@ -1,6 +1,24 @@
 const config = require('./config');
 const db = require('./db');
 const { criarApp } = require('./app');
+const correio = require('./services/emailService');
+
+// ---------- E-mail ----------
+function informarEmail() {
+  if (!config.email.configurado) {
+    console.log('E-mail: não configurado. O link de "esqueci minha senha" aparece neste terminal.');
+    return;
+  }
+  console.log(`E-mail: ${config.email.host}:${config.email.porta} · remetente ${config.email.remetente}`);
+  console.log(`Links dos e-mails apontam para ${config.appUrl}`);
+  for (const aviso of correio.avisosDeConfiguracao()) console.warn(`ATENÇÃO: ${aviso}`);
+  correio.verificarConexao()
+    .then(() => console.log('E-mail: conexão com o servidor SMTP ok'))
+    .catch((e) => {
+      console.warn(`ATENÇÃO: não foi possível conectar ao servidor de e-mail (${e.message}).`);
+      console.warn(correio.dicaDeErro(e));
+    });
+}
 
 // ---------- Inicialização do servidor ----------
 async function iniciar() {
@@ -24,6 +42,7 @@ async function iniciar() {
   const servidor = app.listen(config.porta, () => {
     console.log(`API pronta em http://localhost:${config.porta}/api`);
     if (config.servirFront) console.log(`Site em        http://localhost:${config.porta}`);
+    informarEmail();
     console.log('Para parar: Ctrl + C');
   });
   servidor.on('error', (e) => {

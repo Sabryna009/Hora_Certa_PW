@@ -47,10 +47,34 @@ if (!jwtSegredo) {
 const corsOrigens = (process.env.CORS_ORIGENS || '')
   .split(',').map((s) => s.trim()).filter(Boolean);
 
+// ---------- Endereço do site ----------
+const porta = inteiro('PORT', 3000);
+const appUrl = (process.env.APP_URL || `http://localhost:${porta}`).trim().replace(/\/+$/, '');
+if (!/^https?:\/\/[^\s/]+/.test(appUrl)) {
+  throw new Error('APP_URL inválido: use o endereço completo do site, como http://localhost:3000.');
+}
+
+// ---------- E-mail (recuperação de senha) ----------
+const smtpHost = (process.env.SMTP_HOST || '').trim();
+const smtpUsuario = (process.env.SMTP_USER || '').trim();
+const smtpPorta = inteiro('SMTP_PORT', 587);
+const email = {
+  configurado: Boolean(smtpHost),
+  host: smtpHost || null,
+  porta: smtpPorta,
+  seguro: booleano('SMTP_SECURE', smtpPorta === 465),
+  usuario: smtpUsuario || null,
+  senha: process.env.SMTP_PASS || null,
+  remetente: (process.env.EMAIL_REMETENTE || '').trim()
+    || `Hora Certa <${smtpUsuario || 'nao-responda@horacerta.local'}>`
+};
+
 module.exports = {
   ambiente,
   producao,
-  porta: inteiro('PORT', 3000),
+  porta,
+  appUrl,
+  email,
   databaseUrl: process.env.DATABASE_URL,
   dbSchema,
   fuso,
@@ -62,7 +86,7 @@ module.exports = {
   bcryptCusto: inteiro('BCRYPT_CUSTO', 10),
   corsOrigens,
   servirFront: booleano('SERVIR_FRONT', true),
-  mostrarLinkRecuperacao: booleano('MOSTRAR_LINK_RECUPERACAO', !producao),
+  mostrarLinkRecuperacao: booleano('MOSTRAR_LINK_RECUPERACAO', !producao && !email.configurado),
   logRequisicoes: booleano('LOG_REQUISICOES', true),
 
   // ---------- Regras de negócio ----------
@@ -73,6 +97,7 @@ module.exports = {
     MAX_TENTATIVAS_LOGIN: 5,
     BLOQUEIO_MIN: 5,
     TOKEN_RECUPERACAO_MIN: 30,
+    REENVIO_RECUPERACAO_SEG: 60,
     EXIGIR_APROVACAO: true,
     HORA_ABERTURA: 7,
     HORA_FECHAMENTO: 22,
