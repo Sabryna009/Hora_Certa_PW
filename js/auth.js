@@ -1,5 +1,5 @@
 /* =========================================================
-   Hora Certa — sessão do usuário (login, logout e proteção de páginas)
+   Hora Certa: sessão do usuário (login, logout e proteção de páginas)
    ========================================================= */
 (function () {
   'use strict';
@@ -114,5 +114,24 @@
     location.replace('index.html?next=' + encodeURIComponent(atual));
   }
 
-  HC.auth = { salvar, sessao, usuario, token, ehGestor, atualizarUsuario, destinoPosLogin, paginaInicial, exigirLogin, sair, expirou, limpar };
+  // ---------------- Sincronização do perfil ----------------
+  let sincronizando = null;
+  function sincronizar() {
+    if (cfg.USAR_MOCK || !HC.api || !ler()) return Promise.resolve();
+    if (sincronizando) return sincronizando;
+    sincronizando = HC.api.meusDados().then((atual) => {
+      const s = ler();
+      if (!s || !atual || JSON.stringify(s.usuario) === JSON.stringify(atual)) return;
+      const perfilAntes = s.usuario.perfil;
+      atualizarUsuario(atual);
+      if (atual.perfil !== perfilAntes) {
+        const nomes = { comum: 'usuário comum', tecnico: 'técnico', gestor: 'gestor' };
+        HC.ui && HC.ui.flash(`Seu acesso foi atualizado: agora você é ${nomes[atual.perfil] || atual.perfil}.`, 'info');
+        location.replace(paginaInicial(atual));
+      }
+    }).catch(() => {});
+    return sincronizando;
+  }
+
+  HC.auth = { salvar, sessao, usuario, token, ehGestor, atualizarUsuario, destinoPosLogin, paginaInicial, exigirLogin, sair, expirou, limpar, sincronizar };
 })();

@@ -70,7 +70,7 @@
     if (id) {
       U.qs('#titulo').textContent = 'Editar recurso';
       U.qs('#bc-atual').textContent = 'Editar recurso';
-      document.title = 'Editar recurso — Hora Certa';
+      document.title = 'Editar recurso · Hora Certa';
       form.setAttribute('aria-busy', 'true');
       try {
         [original, resumo] = await Promise.all([api.obterRecurso(id), api.resumoRecurso(id)]);

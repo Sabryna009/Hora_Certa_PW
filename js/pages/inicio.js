@@ -43,7 +43,7 @@
     el.innerHTML = avisos.map((r) => {
       const quando = `${U.diaRelativo(r.data)}, ${U.dataCurta(r.data)} · ${r.inicio} – ${r.fim}`;
       return r.situacao === 'recusada'
-        ? `<div class="alert alert-error" role="status">${ui.icone('x', 22, 2.4)}<div><strong>Reserva recusada: ${U.esc(r.recurso.nome)}</strong><span>${U.esc(quando)}. Motivo: ${U.esc(r.motivoRecusa || '—')}</span></div></div>`
+        ? `<div class="alert alert-error" role="status">${ui.icone('x', 22, 2.4)}<div><strong>Reserva recusada: ${U.esc(r.recurso.nome)}</strong><span>${U.esc(quando)}. Motivo: ${U.esc(r.motivoRecusa || '-')}</span></div></div>`
         : `<div class="alert alert-success" role="status">${ui.icone('check', 22, 2.4)}<div><strong>Reserva aprovada: ${U.esc(r.recurso.nome)}</strong><span>${U.esc(quando)}. Está confirmada para você.</span></div></div>`;
     }).join('') + '<div class="aviso-acoes"><button type="button" class="btn btn-secondary btn-sm" id="avisos-ok">Entendi, esconder avisos</button></div>';
     U.qs('#avisos-ok').addEventListener('click', async () => {

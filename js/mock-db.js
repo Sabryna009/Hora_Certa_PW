@@ -1,5 +1,5 @@
 /* =========================================================
-   Hora Certa — API DE DEMONSTRAÇÃO (simula o back-end)
+   Hora Certa: API DE DEMONSTRAÇÃO (simula o back-end)
    Guarda tudo no localStorage do navegador para o front funcionar
    sozinho. Quando o back-end Node/Express estiver pronto, mude
    HC.config.USAR_MOCK para false: este arquivo deixa de ser usado.

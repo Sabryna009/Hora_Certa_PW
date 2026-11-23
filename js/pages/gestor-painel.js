@@ -55,7 +55,7 @@
       <tbody>${itens.map((r) => `<tr>
         <td class="nowrap"><strong>${U.esc(U.diaRelativo(r.data))}</strong>, ${U.dataCurta(r.data).slice(0, 5)}<br><span class="small muted">${r.inicio} – ${r.fim}</span></td>
         <td><strong>${U.esc(r.recurso.nome)}</strong></td>
-        <td>${r.solicitante ? `${U.esc(r.solicitante.nome)}<br><span class="small muted">${U.esc(U.VINCULOS[r.solicitante.vinculo] || '')}</span>` : '—'}</td>
+        <td>${r.solicitante ? `${U.esc(r.solicitante.nome)}<br><span class="small muted">${U.esc(U.VINCULOS[r.solicitante.vinculo] || '')}</span>` : '-'}</td>
         <td>${U.esc(r.finalidade)}</td>
         <td class="td-actions">
           <button type="button" class="btn btn-danger-outline btn-sm" data-recusar="${r.id}" aria-label="Recusar ${U.esc(r.codigo)}">Recusar</button>
@@ -94,7 +94,7 @@
       <tbody>${lista.map((r) => `<tr>
         <td class="nowrap">${r.inicio} – ${r.fim}</td>
         <td><strong>${U.esc(r.recurso.nome)}</strong></td>
-        <td>${r.solicitante ? `${U.esc(r.solicitante.nome)}<br><span class="small muted">${U.esc(U.VINCULOS[r.solicitante.vinculo] || '')}</span>` : '—'}</td>
+        <td>${r.solicitante ? `${U.esc(r.solicitante.nome)}<br><span class="small muted">${U.esc(U.VINCULOS[r.solicitante.vinculo] || '')}</span>` : '-'}</td>
         <td>${ui.badgeSituacao(r, 'gestor')}</td>
         <td class="td-actions">${r.podeCancelar ? `<button type="button" class="btn btn-danger-outline btn-sm" data-cancelar="${r.id}" aria-label="Cancelar reserva ${U.esc(r.codigo)}">Cancelar</button>` : ''}</td>
       </tr>`).join('')}</tbody></table></div>`;

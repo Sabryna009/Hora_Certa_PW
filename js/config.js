@@ -1,5 +1,5 @@
 /* =========================================================
-   Hora Certa — configurações gerais do front-end
+   Hora Certa: configurações gerais do front-end
    Altere aqui as regras de negócio sem mexer no resto do código.
    ========================================================= */
 window.HC = window.HC || {};

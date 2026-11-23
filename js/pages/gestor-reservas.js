@@ -80,7 +80,7 @@
         <tbody>${pg.itens.map((r) => `<tr>
           <td class="mono nowrap">${U.esc(r.codigo)}</td>
           <td><div class="cell-title"><strong>${U.esc(r.recurso.nome)}</strong>${ui.tagCategoria(r.recurso.categoria)}</div></td>
-          <td>${r.solicitante ? `${U.esc(r.solicitante.nome)}<br><span class="small muted">${U.esc(U.VINCULOS[r.solicitante.vinculo] || '')}</span>` : '—'}</td>
+          <td>${r.solicitante ? `${U.esc(r.solicitante.nome)}<br><span class="small muted">${U.esc(U.VINCULOS[r.solicitante.vinculo] || '')}</span>` : '-'}</td>
           <td class="nowrap">${U.dataCurta(r.data)}<br><span class="small muted">${r.inicio} – ${r.fim}</span></td>
           <td>${U.esc(r.finalidade)}</td>
           <td>${ui.badgeSituacao(r, 'gestor')}${r.motivoRecusa ? `<div class="motivo">${U.esc(r.motivoRecusa)}</div>` : ''}</td>

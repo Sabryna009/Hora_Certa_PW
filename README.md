@@ -1,59 +1,202 @@
-# Hora Certa - Front-end
+# Hora Certa
 
 Sistema web de reserva de salas e equipamentos do ICET/UFAM (projeto ICET-Reserva).
-Feito com **HTML5 semântico, CSS3 e JavaScript puro (ES6+)**, sem frameworks, como pede a proposta.
+Alunos, professores e técnicos reservam salas, laboratórios e equipamentos; o gestor aprova os pedidos e cuida dos
+recursos; a equipe técnica entrega as chaves, recebe as devoluções e acompanha a manutenção.
 
-## Como abrir no VS Code
+O ponto central do sistema é o **bloqueio de conflito**: o mesmo recurso nunca fica com duas reservas no mesmo horário.
 
-1. Baixe o projeto: `git clone https://github.com/Sabryna009/Hora_Certa_PW.git`
-2. Abra a pasta `Hora_Certa_PW` no VS Code (*Arquivo › Abrir pasta*).
-3. Instale a extensão **Live Server** (Ritwick Dey).
-4. Clique com o botão direito em `index.html` › **Open with Live Server**.
+## Sumário
 
-Também funciona abrindo o `index.html` direto no navegador (dois cliques).
+- [Documentação](#documentação)
+- [Tecnologias](#tecnologias)
+- [Equipe](#equipe)
+- [Como rodar](#como-rodar)
+- [Contas e perfis](#contas-e-perfis)
+- [Funcionalidades e regras](#funcionalidades-e-regras)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Banco de dados](#banco-de-dados)
+- [API](#api)
+- [Testes](#testes)
+- [Trabalhando em grupo (Git)](#trabalhando-em-grupo-git)
+- [Limitações conhecidas](#limitações-conhecidas)
+
+## Documentação
+
+| Arquivo | Para quem | O que tem |
+|---|---|---|
+| `README.md` (este) | Todo mundo | Visão geral, como rodar, regras do sistema e testes |
+| [`backend/README.md`](backend/README.md) | Quem mexe no servidor | Como o back-end funciona por dentro, variáveis do `.env` e configuração do e-mail |
+| [`backend/API.md`](backend/API.md) | Relatório e integração | Especificação de todas as rotas da API (método, URL, payload, resposta e erros) |
+| [`db/schema.sql`](db/schema.sql) | Quem mexe no banco | Tabelas, chaves e regras do PostgreSQL |
+
+## Tecnologias
+
+| Parte | Tecnologias |
+|---|---|
+| Front-end | HTML5 semântico, CSS3 e JavaScript puro (ES6+), sem frameworks, como pede a proposta. Requisições com **Fetch API**. |
+| Back-end | **Node.js** (20 ou mais novo) com **Express 5**, `pg` (PostgreSQL), `jsonwebtoken` (JWT), `bcryptjs`, `nodemailer` (e-mail), `cors` e `dotenv` |
+| Banco de dados | **PostgreSQL 18** hospedado no **Neon** |
+| Testes | `node:test` (testes da API, com um servidor de e-mail local `smtp-server`) e `db/demo-testes.js` (regras do banco) |
+
+## Equipe
+
+| Integrante | Responsabilidade |
+|---|---|
+| Sabrina Martins Bezerra | Front-end (telas, estilos e consumo da API) |
+| Icaro de Abreu Silva | Banco de dados (DER, modelo lógico e `db/schema.sql`) |
+| Joel Carlos Alípio dos Santos Júnior | Back-end e API (servidor Express, rotas, regras de negócio e documentação da API) |
+
+## Como rodar
+
+O site funciona de dois jeitos:
+
+| Jeito | Dados usados | Quando usar |
+|---|---|---|
+| **Sistema completo** (servidor Node) | Banco PostgreSQL do Neon, compartilhado pelo grupo | Uso real e apresentação |
+| **Modo demonstração** (Live Server) | Dados de exemplo salvos no próprio navegador | Mexer só no visual, sem precisar do servidor |
+
+### Sistema completo (com o banco)
+
+1. Baixe o projeto e abra a pasta no VS Code:
+
+   ```bash
+   git clone https://github.com/Sabryna009/Hora_Certa_PW.git
+   ```
+2. Na raiz do projeto, copie o arquivo `.env.example` para `.env` e preencha:
+   - `DATABASE_URL`: a connection string do Neon (Neon Console › *Connect*);
+   - `JWT_SECRET`: um texto aleatório grande. Para gerar um, rode
+     `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+
+   - `SMTP_...` e `EMAIL_REMETENTE` (opcional): a conta de e-mail que envia o link de "Esqueci minha senha" para o
+     e-mail institucional cadastrado. O passo a passo com o Gmail está em
+     [`backend/README.md`](backend/README.md#envio-de-e-mail-esqueci-minha-senha); para conferir, rode
+     `npm run email:teste -- seu.nome@ufam.edu.br` dentro de `backend/`. Sem isso, o link aparece na tela e no terminal.
+
+   O `.env` tem senhas e **nunca** vai para o GitHub (está no `.gitignore`).
+3. Instale e inicie o servidor:
+
+   ```bash
+   cd backend
+   npm install
+   npm start
+   ```
+4. Abra **http://localhost:3000**. O terminal mostra cada requisição feita pelo site.
+
+Para parar o servidor: `Ctrl + C`.
+
+### Modo demonstração (só o front)
+
+1. Instale a extensão **Live Server** (Ritwick Dey) no VS Code.
+2. Clique com o botão direito em `index.html` › **Open with Live Server**.
+
+Também funciona abrindo o `index.html` direto no navegador (dois cliques). Nesse modo não há servidor nem banco: o
+arquivo `js/mock-db.js` simula a API e guarda tudo no `localStorage` do navegador.
+
+> O modo é escolhido sozinho: aberto por `http://localhost:3000`, o site usa a API real; aberto pelo Live Server,
+> usa a demonstração. Não é preciso mudar `USAR_MOCK` em `js/config.js`.
+
 As fontes (Chakra Petch e Inter) vêm do Google Fonts. Sem internet, o navegador usa uma fonte do sistema.
 
 ## Contas e perfis
-
-Só o **gestor** já vem cadastrado. Usuários comuns e técnicos criam a própria conta em **Criar conta**.
-
-| Perfil | E-mail | Senha |
-|---|---|---|
-| Gestor | carlos.lima@ufam.edu.br | Gestor123 |
-
-A conta do gestor aparece só na entrada do gestor (`gestor-login.html`), não na tela de login comum.
 
 | Perfil | Como consegue a conta | Entrada | Tela inicial |
 |---|---|---|---|
 | Usuário comum | Cria em **Criar conta** | `index.html` | `inicio.html` |
 | Técnico | Cria a conta como "Técnico administrativo", pede o acesso em **Meu perfil** e um gestor aprova | `index.html` | `tecnico-agenda.html` (Agenda do dia) |
-| Gestor | Já vem cadastrado (ou um gestor aprova o pedido de um docente/técnico) | `gestor-login.html` | `gestor-painel.html` |
+| Gestor | Um gestor aprova o pedido de um docente ou técnico (ou muda o perfil em *Usuários e acessos*) | `gestor-login.html` | `gestor-painel.html` |
 
-## Dados de exemplo
+Toda conta nasce como **usuário comum**. Quando o perfil de alguém muda, o site percebe na próxima página aberta e leva
+a pessoa para a tela do novo perfil, sem precisar sair e entrar de novo.
 
-No modo demonstração, os dados ficam no `localStorage` do navegador. Cada pessoa tem os seus, no próprio computador.
+**No sistema completo**, o primeiro gestor é criado direto no banco (o banco do grupo já tem um). Para transformar uma
+conta de docente em gestor pelo SQL Editor do Neon:
 
-O sistema já vem com:
-- **Bloco A — salas de aula:** 103 a 113, 203 a 213 e 303 a 313 (o primeiro número é o andar). 40 lugares; as salas 111, 112 e 113 de cada andar têm 60. A **Sala 108** está em manutenção.
-- **Bloco D — laboratórios:** 107 a 113, 207 a 213 e 307 a 313, cada um com seu tipo (Informática, Física, Química, Eletrônica, Redes ou Biologia).
+```sql
+UPDATE usuarios SET perfil = 'gestor' WHERE email = 'nome.sobrenome@ufam.edu.br';
+```
+
+**No modo demonstração**, já vem uma conta de gestor (ela só aparece na entrada do gestor, `gestor-login.html`):
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Gestor (só na demonstração) | carlos.lima@ufam.edu.br | Gestor123 |
+
+### Dados de exemplo (modo demonstração)
+
+O modo demonstração já vem com:
+- **Bloco A (salas de aula):** 103 a 113, 203 a 213 e 303 a 313 (o primeiro número é o andar). 40 lugares; as salas 111, 112 e 113 de cada andar têm 60. A **Sala 108** está em manutenção.
+- **Bloco D (laboratórios):** 107 a 113, 207 a 213 e 307 a 313, cada um com seu tipo (Informática, Física, Química, Eletrônica, Redes ou Biologia).
 - **Projetores**, cada um guardado numa sala: Epson 01 (Sala 104 · Bloco A), BenQ 02 (Sala 204 · Bloco A), Epson 03 (Sala 306 · Bloco A), BenQ 04 (Laboratório 208 · Bloco D, em manutenção) e Epson 05 (Laboratório 310 · Bloco D).
 - **Notebooks:** Dell 01 e Lenovo 02, na Secretaria acadêmica.
 - **Aulas já marcadas pelo gestor** na semana, em cerca de 1 a cada 3 salas, para aparecerem salas livres e ocupadas.
 - **Dois chamados de manutenção** abertos (Sala 108 e Projetor BenQ 04).
 
-Na tela de login, o botão **Restaurar dados de demonstração** apaga tudo o que foi criado no navegador e volta para esses dados.
-Use-o uma vez depois de atualizar o projeto, para o navegador não ficar com dados de versões antigas.
+Na tela de login, o botão **Restaurar dados de demonstração** apaga tudo o que foi criado no navegador e volta para
+esses dados. Use-o depois de atualizar o projeto, para o navegador não ficar com dados de versões antigas.
 
-**Consultar se uma sala está livre:** na tela **Recursos**, escolha a data e o horário e digite na busca o número (`204`), o bloco (`bloco d`) ou o tipo (`química`). Cada cartão mostra se está livre ou ocupado naquele horário e a partir de que horas fica livre.
+No sistema completo esses dados não existem: o banco começa vazio e o gestor cadastra os recursos.
 
-## Estrutura
+**Consultar se uma sala está livre:** na tela **Recursos**, escolha a data e o horário e digite na busca o número
+(`204`), o bloco (`bloco d`) ou o tipo (`química`). Cada cartão mostra se está livre ou ocupado naquele horário e a
+partir de que horas fica livre.
+
+## Funcionalidades e regras
+
+As regras valem nos dois modos. No sistema completo, o servidor repete todas as validações, e as mais importantes também
+são garantidas pelo próprio banco.
+
+**Conta e acesso**
+- E-mail precisa ser válido e terminar em `@ufam.edu.br`.
+- Senha: mínimo de 8 caracteres, com uma letra maiúscula e um número, sem espaços. A lista de requisitos atualiza enquanto a pessoa digita. No banco, a senha fica guardada com **bcrypt**.
+- Nome com nome e sobrenome. Matrícula/SIAPE só com números (6 a 12).
+- Não aceita e-mail nem matrícula repetidos.
+- Depois de 5 senhas erradas, o login fica bloqueado por 5 minutos.
+- "Manter conectado": a sessão dura 7 dias; sem marcar, dura 8 horas e some ao fechar o navegador.
+- Páginas internas exigem login. Quem não está logado volta para o login e, depois de entrar, retorna à página que tentou abrir.
+- Páginas de gestor só abrem para gestores; páginas de atendimento abrem para técnicos e gestores.
+- A entrada do gestor (`gestor-login.html`) recusa contas que não sejam de gestor, sem criar sessão.
+- Recuperação de senha: o sistema envia um link de uso único que vale 30 minutos para o e-mail institucional cadastrado na conta (só para endereços `@ufam.edu.br`). A mensagem na tela é a mesma exista ou não a conta, para não revelar quem está cadastrado, e um novo e-mail para a mesma conta só sai depois de 1 minuto. No modo demonstração (ou sem e-mail configurado), o link aparece na própria tela.
+- Foto de perfil: JPG, PNG ou WEBP de até 5 MB. A imagem é recortada em quadrado e reduzida antes de salvar.
+- Perfis: **comum**, **técnico** e **gestor**. Técnicos administrativos podem pedir acesso de técnico; docentes e técnicos podem pedir acesso de gestor. Só um gestor aprova (em *Usuários e acessos* ou no painel). Discente é sempre usuário comum.
+- O gestor também pode mudar o perfil de qualquer usuário, menos o próprio.
+
+**Reservas**
+- **Aprovação do gestor:** toda reserva de usuário comum nasce como *Aguardando aprovação*. Só o gestor aprova ou recusa (a recusa exige motivo, de 5 a 200 caracteres). Reservas feitas pelo gestor já nascem aprovadas. Técnicos não fazem reservas.
+- O pedido pendente já segura o horário: ninguém consegue reservar por cima enquanto o gestor decide. Se for recusado ou cancelado, o horário fica livre de novo.
+- Pedido que não for analisado até o horário de início vira *Não analisada a tempo*.
+- O usuário vê um aviso na tela inicial quando o pedido é aprovado ou recusado (com o motivo).
+- **Bloqueio de conflito:** não deixa reservar o mesmo recurso em horário que se sobrepõe a outra reserva aprovada ou pendente. A tela avisa na hora e sugere os horários livres do dia; a API confere de novo ao confirmar, e o banco recusa qualquer sobreposição. Horários colados são aceitos (08:00–10:00 e 10:00–12:00).
+- A mesma pessoa pode reservar recursos diferentes no mesmo horário (por exemplo, uma sala e um projetor).
+- O horário de término precisa ser depois do início, com duração de 30 minutos a 4 horas.
+- Funcionamento das 07:00 às 22:00, de segunda a sábado, em horários de 30 em 30 minutos.
+- Não aceita data passada nem horário que já passou; dá para reservar com até 60 dias de antecedência.
+- Finalidade obrigatória (5 a 200 caracteres).
+- Recurso em manutenção ou inativo não pode ser reservado.
+- Cancelamento só antes do início. O usuário cancela as suas reservas; o gestor cancela qualquer uma.
+
+**Atendimento (técnicos e gestores)**
+- **Agenda do dia:** lista as reservas aprovadas do dia com a etapa de cada uma: agendada, pronta para retirar (a partir de 1 hora antes), em uso, devolução atrasada, devolvida ou não retirada. Mostra também devoluções atrasadas de dias anteriores. Atualiza sozinha a cada minuto.
+- **Registrar retirada** e **registrar devolução**, com observação. Na devolução, se o técnico marcar "com defeito", abre um chamado de manutenção na hora e o recurso fica em manutenção.
+- **Manutenção:** chamados com prioridade (alta, média, baixa) e situação (aberto, em atendimento, concluído). O técnico inicia o atendimento e conclui informando a solução; ao concluir, pode liberar o recurso para reserva de novo (se não houver outro chamado aberto para ele). A tela avisa quando o recurso tem reservas futuras.
+- Abrir chamado também pelo detalhe do recurso (link *Abrir chamado*).
+
+**Recursos (gestor)**
+- Nome, categoria (sala/equipamento), patrimônio único, local, capacidade (obrigatória para salas), descrição e status (disponível, em manutenção ou inativo).
+- Inativar cancela as reservas futuras e mantém o histórico.
+- Excluir só é permitido se o recurso nunca teve reservas nem chamados de manutenção.
+
+Os valores das regras (horários, duração, antecedência, domínio do e-mail...) ficam em `js/config.js` no front e em
+`backend/src/config.js` no servidor. Se mudar um, mude o outro também.
+
+## Estrutura do projeto
 
 ```
 Hora_Certa_PW/
 ├── index.html                 Login
 ├── cadastro.html              Criar conta
 ├── recuperar-senha.html       Esqueci minha senha
-├── redefinir-senha.html       Criar nova senha (link do e-mail)
+├── redefinir-senha.html       Criar nova senha (link de recuperação)
 ├── inicio.html                Início do usuário (com avisos de aprovação/recusa)
 ├── recursos.html              Busca de salas/equipamentos por nome, número, bloco e horário
 ├── recurso.html               Detalhe do recurso + agenda da semana
@@ -74,60 +217,106 @@ Hora_Certa_PW/
 ├── 404.html
 ├── assets/                    favicon.svg e logo-hora-certa.svg
 ├── css/style.css              Todos os estilos (cores no :root)
-└── js/
-    ├── config.js              ← regras ajustáveis (horários, duração, domínio do e-mail…)
-    ├── utils.js               Datas, formatação, escape de HTML
-    ├── validators.js          Todas as validações
-    ├── mock-db.js             API de demonstração (simula o back-end) e dados de exemplo
-    ├── auth.js                Sessão, login/logout e proteção de páginas
-    ├── api.js                 Chamadas ao servidor (mock ou fetch)
-    ├── ui.js                  Logo, menu, modais, avisos, erros de formulário
-    └── pages/*.js             Um arquivo por página
+├── js/
+│   ├── config.js              Regras ajustáveis e escolha entre demonstração e API real
+│   ├── utils.js               Datas, formatação, escape de HTML
+│   ├── validators.js          Todas as validações
+│   ├── mock-db.js             API de demonstração (simula o back-end) e dados de exemplo
+│   ├── auth.js                Sessão, login/logout, proteção de páginas e atualização do perfil
+│   ├── api.js                 Chamadas ao servidor (demonstração ou fetch para a API)
+│   ├── ui.js                  Logo, menu, modais, avisos, erros de formulário
+│   └── pages/*.js             Um arquivo por página
+├── backend/                   Servidor Node.js + Express (veja backend/README.md)
+│   ├── package.json           Dependências e comandos (npm start, npm test, npm run email:teste)
+│   ├── README.md              Documentação técnica do servidor
+│   ├── API.md                 Especificação completa das rotas
+│   ├── src/                   routes → middlewares → controllers → services → banco
+│   ├── scripts/               testar-email.js (teste de envio de e-mail)
+│   └── testes/                Testes automáticos da API
+├── db/
+│   ├── package.json           Dependências do teste do banco
+│   ├── schema.sql             Criação das tabelas e regras do banco
+│   └── demo-testes.js         Demonstração das regras do banco (12 testes)
+├── .env.example               Modelo do .env (copie para .env e preencha)
+└── .gitignore                 Ignora .env e node_modules
 ```
 
-## Regras implementadas
+## Banco de dados
 
-**Conta e acesso**
-- E-mail precisa ser válido e terminar em `@ufam.edu.br`.
-- Senha: mínimo de 8 caracteres, com uma letra maiúscula e um número, sem espaços. A lista de requisitos atualiza enquanto a pessoa digita.
-- Nome com nome e sobrenome. Matrícula/SIAPE só com números (6 a 12).
-- Não aceita e-mail nem matrícula repetidos.
-- Depois de 5 senhas erradas, o login fica bloqueado por 5 minutos.
-- "Manter conectado": a sessão dura 7 dias; sem marcar, dura 8 horas e some ao fechar o navegador.
-- Páginas internas exigem login. Quem não está logado volta para o login e, depois de entrar, retorna à página que tentou abrir.
-- Páginas de gestor só abrem para gestores; páginas de atendimento abrem para técnicos e gestores.
-- A entrada do gestor (`gestor-login.html`) recusa contas que não sejam de gestor, sem criar sessão.
-- Recuperação de senha com link de uso único que vale 30 minutos. A mensagem é a mesma exista ou não a conta, para não revelar quem está cadastrado.
-- Foto de perfil: JPG, PNG ou WEBP de até 5 MB. A imagem é recortada em quadrado e reduzida antes de salvar.
-- Perfis: **comum**, **técnico** e **gestor**. Toda conta nasce como usuário comum. Técnicos administrativos podem pedir acesso de técnico; docentes e técnicos podem pedir acesso de gestor. Só um gestor aprova (em *Usuários e acessos* ou no painel). Discente é sempre usuário comum.
-- O gestor também pode mudar o perfil de qualquer usuário, menos o próprio.
+O banco é PostgreSQL (Neon). O script [`db/schema.sql`](db/schema.sql) cria as 6 tabelas:
 
-**Reservas**
-- **Aprovação do gestor:** toda reserva feita por usuário comum ou técnico nasce como *Aguardando aprovação*. Só o gestor aprova ou recusa (a recusa exige motivo, de 5 a 200 caracteres). Reservas feitas pelo gestor já nascem aprovadas. Para desligar a aprovação, mude `EXIGIR_APROVACAO` para `false` em `js/config.js`.
-- O pedido pendente já segura o horário: ninguém consegue reservar por cima enquanto o gestor decide. Se for recusado ou cancelado, o horário fica livre de novo.
-- Pedido que não for analisado até o horário de início vira *Não analisada a tempo*.
-- O usuário vê um aviso na tela inicial quando o pedido é aprovado ou recusado (com o motivo).
-- **Bloqueio de conflito:** não deixa reservar o mesmo recurso em horário que se sobrepõe a outra reserva aprovada ou pendente. A tela avisa na hora e sugere os horários livres do dia, e a API confere de novo ao confirmar. Horários colados são aceitos (08:00–10:00 e 10:00–12:00).
-- A mesma pessoa pode reservar recursos diferentes no mesmo horário (por exemplo, uma sala e um projetor).
-- O horário de término precisa ser depois do início, com duração de 30 minutos a 4 horas.
-- Funcionamento das 07:00 às 22:00, de segunda a sábado, em horários de 30 em 30 minutos.
-- Não aceita data passada nem horário que já passou; dá para reservar com até 60 dias de antecedência.
-- Finalidade obrigatória (5 a 200 caracteres).
-- Recurso em manutenção ou inativo não pode ser reservado.
-- Cancelamento só antes do início. O usuário cancela as suas reservas; o gestor cancela qualquer uma.
+| Tabela | Guarda |
+|---|---|
+| `usuarios` | contas, vínculo, perfil, foto e pedidos de acesso |
+| `recursos` | salas e equipamentos |
+| `reservas` | pedidos e reservas, com aprovação, cancelamento, retirada e devolução |
+| `chamados` | chamados de manutenção |
+| `tokens` | links de recuperação de senha (só o hash) |
+| `tentativas` | contador de logins errados para o bloqueio |
 
-**Atendimento (técnico)**
-- **Agenda do dia:** lista as reservas aprovadas do dia com a etapa de cada uma: agendada, pronta para retirar (a partir de 1 hora antes), em uso, devolução atrasada, devolvida ou não retirada. Mostra também devoluções atrasadas de dias anteriores. Atualiza sozinha a cada minuto.
-- **Registrar retirada** e **registrar devolução**, com observação. Na devolução, se o técnico marcar "com defeito", abre um chamado de manutenção na hora e o recurso fica em manutenção.
-- **Manutenção:** chamados com prioridade (alta, média, baixa) e situação (aberto, em atendimento, concluído). O técnico inicia o atendimento e conclui informando a solução; ao concluir, pode liberar o recurso para reserva de novo. A tela avisa quando o recurso tem reservas futuras.
-- Abrir chamado também pelo detalhe do recurso (link *Abrir chamado*).
+Além das chaves e restrições `UNIQUE`/`CHECK`, a restrição `reservas_sem_conflito` (`EXCLUDE USING gist`) faz o
+próprio banco recusar duas reservas ativas ou pendentes do mesmo recurso em horários que se sobrepõem.
 
-**Recursos (gestor)**
-- Nome, categoria (sala/equipamento), patrimônio único, local, capacidade (obrigatória para salas), descrição e status (disponível, em manutenção ou inativo).
-- Inativar cancela as reservas futuras e mantém o histórico.
-- Excluir só é permitido se o recurso nunca teve reservas.
+Para criar as tabelas num banco novo:
 
-Todos os valores numéricos ficam em `js/config.js`.
+```bash
+psql "$DATABASE_URL" -f db/schema.sql
+```
+
+(ou cole o conteúdo do arquivo no SQL Editor do Neon). O banco do grupo já está criado.
+
+## API
+
+O back-end expõe uma API REST em `http://localhost:3000/api`. São 47 rotas, em JSON, com login por token **JWT**
+(`Authorization: Bearer <token>`).
+
+| Grupo | Exemplos |
+|---|---|
+| Autenticação | `POST /auth/login`, `POST /auth/cadastro`, recuperação de senha |
+| Usuários | `PUT /usuarios/me`, foto, senha, pedidos de acesso, perfis (gestor) |
+| Recursos | `GET /recursos`, disponibilidade, agenda, CRUD do gestor |
+| Reservas | `POST /reservas`, minhas reservas, cancelar, aprovar/recusar, avisos |
+| Atendimento | agenda do dia, retirada e devolução |
+| Chamados | abrir, iniciar e concluir |
+| Painel | `GET /gestor/estatisticas` |
+
+Erros voltam com o status HTTP adequado e o corpo `{ "mensagem": "...", "campo": "email" }`, e o site mostra a mensagem
+embaixo do campo certo.
+
+- **Especificação completa** (método, URL, permissão, payload, resposta e erros de cada rota): [`backend/API.md`](backend/API.md)
+- **Como o servidor funciona por dentro**, variáveis do `.env` e decisões de projeto: [`backend/README.md`](backend/README.md)
+
+## Testes
+
+**Testes automáticos da API** (16 cenários que passam por todas as rotas). Eles criam um schema temporário no banco e o
+apagam no final, então não mexem nos dados reais, e recebem o e-mail de nova senha num servidor de e-mail local, sem
+enviar nada de verdade:
+
+```bash
+cd backend
+npm test
+```
+
+**Regras do banco** (12 testes, tudo desfeito no final):
+
+```bash
+cd db
+npm install
+node demo-testes.js
+```
+
+**Envio de e-mail** (com o SMTP preenchido no `.env`): manda um e-mail de teste para o seu endereço institucional e,
+se algo falhar, diz o que corrigir:
+
+```bash
+cd backend
+npm run email:teste -- seu.nome@ufam.edu.br
+```
+
+**Teste pelo site:** com o servidor rodando, siga o fluxo completo: criar conta, reservar, tentar reservar o mesmo
+horário com outra conta (conflito), aprovar como gestor, ver o aviso, registrar retirada e devolução com defeito como
+técnico e concluir o chamado. Tudo o que for feito pelo site fica gravado no banco; para testar sem sujar os dados do
+grupo, crie uma *branch* no Neon (Neon Console › *Branches*) e use a connection string dela no `.env`.
 
 ## Trabalhando em grupo (Git)
 
@@ -137,75 +326,25 @@ Antes de começar a mexer, baixe o que os outros enviaram:
 git pull
 ```
 
-Depois de mudar alguma coisa, envie:
+Trabalhe numa branch própria e envie por Pull Request:
 
 ```bash
-git add .
-git commit -m "o que você mudou"
-git push
+git checkout -b feature/nome-da-tarefa
+git status                      # confira o que mudou (o .env nunca deve aparecer)
+git add caminho/dos/arquivos
+git commit -m "feat: o que você mudou"
+git push -u origin feature/nome-da-tarefa
 ```
 
-## Ligando no back-end Node.js/Express
+Depois abra o Pull Request para a `main` no GitHub. Use mensagens curtas que digam o que mudou, como
+`feat(front): ...`, `feat(backend): ...`, `fix(db): ...` e `docs: ...`.
 
-1. Em `js/config.js`, troque `USAR_MOCK: true` por `false` e ajuste `API_URL`.
-2. A API deve responder em JSON. Em caso de erro, use o status HTTP certo e o corpo `{ "mensagem": "...", "campo": "email" }`. O `campo` é opcional e faz o erro aparecer embaixo do campo certo.
-3. O login devolve `{ token, usuario }`. O front envia `Authorization: Bearer <token>` em todas as chamadas. Uma resposta 401 leva o usuário de volta ao login.
-4. Habilite CORS no Express se o front rodar em outra porta.
-5. Com o back-end, os dados de exemplo deixam de existir. Crie o **primeiro gestor direto no banco de dados**; depois disso, é ele quem aprova os próximos pelo sistema.
+## Limitações conhecidas
 
-| Método | Rota | Uso |
-|---|---|---|
-| POST | /auth/login | `{ email, senha }` → `{ token, usuario }` |
-| POST | /auth/cadastro | `{ nome, email, matricula, vinculo, senha }` → `{ token, usuario }` |
-| POST | /auth/recuperar-senha | `{ email }` |
-| GET | /auth/redefinir-senha/:token | valida o link |
-| POST | /auth/redefinir-senha | `{ token, senha }` |
-| PUT | /usuarios/me | `{ nome, vinculo }` |
-| PUT | /usuarios/me/senha | `{ atual, nova }` |
-| PUT | /usuarios/me/foto | `{ foto }` (data URL da imagem) |
-| DELETE | /usuarios/me/foto | — |
-| POST | /usuarios/me/solicitar-acesso | `{ tipo: 'tecnico'|'gestor' }` |
-| DELETE | /usuarios/me/solicitar-acesso | cancela o pedido |
-| GET | /usuarios/solicitacoes-acesso | gestor |
-| POST | /usuarios/:id/decisao-acesso | `{ aprovar }` (gestor) |
-| GET | /usuarios | gestor: `?busca&perfil&vinculo` |
-| PATCH | /usuarios/:id/perfil | `{ perfil }` (gestor) |
-| GET | /recursos | `?busca&categoria&status&incluirInativos` |
-| GET | /recursos/:id | — |
-| POST | /recursos | gestor |
-| PUT | /recursos/:id | gestor |
-| PATCH | /recursos/:id/status | `{ status }` (gestor) |
-| GET | /recursos/:id/resumo | `{ total, futuras }` (gestor) |
-| DELETE | /recursos/:id | gestor |
-| GET | /recursos/:id/ocupacao | `?de&ate` |
-| GET | /recursos/disponibilidade | `?data&inicio&fim` → `{ [id]: { livre, proximoLivre } }` |
-| POST | /reservas | `{ recursoId, data, inicio, fim, finalidade }` (409 se houver conflito) |
-| GET | /reservas/minhas | `?tipo=ativas|historico&categoria&de&ate&situacao` |
-| GET | /reservas/:id | — |
-| PATCH | /reservas/:id/cancelar | — |
-| PATCH | /reservas/:id/aprovar | gestor |
-| PATCH | /reservas/:id/recusar | `{ motivo }` (gestor) |
-| GET | /reservas/avisos | avisos de aprovação/recusa do usuário |
-| POST | /reservas/avisos/vistos | `{ ids }` |
-| GET | /reservas | gestor: `?busca&data&categoria&situacao&ordem` |
-| GET | /gestor/estatisticas | gestor |
-| GET | /atendimento/agenda | técnico/gestor: `?data` |
-| PATCH | /reservas/:id/retirada | `{ obs }` (técnico/gestor) |
-| PATCH | /reservas/:id/devolucao | `{ estado: 'ok'|'defeito', defeito, prioridade, obs }` |
-| GET | /atendimento/estatisticas | técnico/gestor |
-| GET | /chamados | `?status&busca&prioridade` |
-| POST | /chamados | `{ recursoId, descricao, prioridade }` |
-| PATCH | /chamados/:id/iniciar | — |
-| PATCH | /chamados/:id/concluir | `{ solucao, liberar }` |
-
-O formato exato de cada objeto (usuário, recurso, reserva, chamado) está em `js/mock-db.js`, que serve de "contrato" para o back-end.
-
-**Importante para o servidor:** repita todas as validações no back-end. A checagem de conflito precisa ser feita no banco, dentro de uma transação, por exemplo:
-
-```sql
-SELECT 1 FROM reservas
-WHERE recurso_id = $1 AND status IN ('ativa', 'pendente') AND data = $2
-  AND inicio < $4 AND fim > $3;  -- $3 = novo início, $4 = novo fim
-```
-
-Guarde as senhas com **bcrypt**. O "hash" do `mock-db.js` serve só para demonstração.
+- **Link do e-mail:** aponta para `APP_URL` (padrão `http://localhost:3000`), então só abre no computador que roda o
+  servidor. Para abrir em outro aparelho da mesma rede, use o IP da máquina em `APP_URL`.
+- **Fuso horário:** o servidor calcula "agora" no horário de Manaus (`FUSO_HORARIO` no `.env`); o site usa o relógio
+  do computador. Os dois só diferem se o sistema for usado de outro fuso.
+- **Validade do login:** o token vale até 7 dias no servidor, mesmo quando "Manter conectado" não está marcado (o site
+  encerra a sessão em 8 horas). Trocar a senha não desconecta sessões abertas em outros computadores.
+- **Modo demonstração:** os dados ficam só no navegador de cada pessoa e não são compartilhados com o grupo.
